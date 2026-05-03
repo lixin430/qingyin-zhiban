@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>老人端 · 智伴晚晴·青年助老驿站</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    }
+
+    body {
+      background: #f8faf9;
+      color: #333;
+      padding: 20px 10px;
+      min-height: 100vh;
+      position: relative;
+      /* 适配老年机，禁止横向滚动 */
+      overflow-x: hidden;
+    }
+
+    /* 新增：返回按钮样式（适老化设计） */
+    .back-btn {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #fff;
+      color: #29b67d;
+      border: 2px solid #29b67d;
+      font-size: 24px;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 998;
+      box-shadow: 0 3px 8px rgba(41, 182, 125, 0.2);
+      transition: all 0.3s ease;
+    }
+    .back-btn:hover {
+      background: #29b67d;
+      color: #fff;
+      transform: scale(1.05);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 550px;
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 6px 15px rgba(41, 182, 125, 0.1);
+      overflow: hidden;
+      margin: 0 auto;
+      padding-bottom: 30px;
+      /* 新增：给容器加顶部内边距，避免返回按钮遮挡 */
+      margin-top: 20px;
+    }
+
+    /* 头部：项目标题+老人端标识，字体≥24px（文档要求） */
+    .header {
+      background: linear-gradient(90deg, #29b67d, #219653);
+      color: #fff;
+      text-align: center;
+      padding: 24px 16px;
+      /* 新增：头部右移，避免返回按钮遮挡标题 */
+      position: relative;
+      left: 10px;
+    }
+    .header h1 {
+      font-size: 28px;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+    .header p {
+      font-size: 18px;
+      margin-top: 8px;
+      opacity: 0.9;
+    }
+
+    .content {
+      padding: 30px 24px;
+    }
+
+    /* 文档要求提示语：仅用于联系，信息脱敏 */
+    .tip {
+      background: #fff8e8;
+      border-left: 6px solid #ff9800;
+      padding: 16px 20px;
+      margin-bottom: 30px;
+      font-size: 18px;
+      color: #5a4836;
+      border-radius: 0 10px 10px 0;
+      line-height: 1.7;
+    }
+    .tip em {
+      color: #e53935;
+      font-style: normal;
+      font-weight: bold;
+    }
+
+    .form-group {
+      margin-bottom: 30px;
+    }
+
+    /* 标签字体≥20px，高对比度 */
+    label {
+      display: block;
+      font-size: 22px;
+      font-weight: bold;
+      margin-bottom: 15px;
+      color: #219653;
+    }
+
+    /* 语音输入容器：输入框+语音按钮，防误触大间距 */
+    .input-with-voice {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+    }
+
+    /* 文档要求：输入框字体≥20px，大尺寸高对比度 */
+    input {
+      flex: 1;
+      padding: 20px 20px;
+      font-size: 22px;
+      border: 2px solid #e0e6e3;
+      border-radius: 12px;
+      outline: none;
+      color: #333;
+      background: #fdfdfd;
+    }
+    input::placeholder {
+      color: #b0b9b5;
+      font-size: 20px;
+    }
+    input:focus {
+      border-color: #29b67d;
+      box-shadow: 0 0 0 3px rgba(41, 182, 125, 0.15);
+    }
+
+    /* 文档要求：语音按钮≥50px×50px，语音优先 */
+    .voice-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #29b67d;
+      color: #fff;
+      font-size: 28px;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(41, 182, 125, 0.3);
+    }
+
+    /* 获取验证码按钮：高对比度，暖橙色辅助色 */
+    .send-code {
+      background: #ff9800;
+      color: #fff;
+      border: none;
+      padding: 18px 0;
+      font-size: 20px;
+      font-weight: bold;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 12px;
+      width: 100%;
+      letter-spacing: 1px;
+    }
+    .send-code:disabled {
+      background: #e0e0e0;
+      cursor: not-allowed;
+    }
+
+    /* 文档要求：确认按钮≥100px×50px，青绿色高对比度 */
+    .submit-btn {
+      width: 100%;
+      padding: 20px 0;
+      font-size: 24px;
+      font-weight: bold;
+      background: #29b67d;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      margin-top: 20px;
+      letter-spacing: 2px;
+      box-shadow: 0 4px 10px rgba(41, 182, 125, 0.25);
+    }
+    .submit-btn:disabled {
+      background: #c8e6c9;
+      cursor: not-allowed;
+    }
+
+    /* 记忆手机号提示：短句为主，字体≥16px */
+    .memo-tip {
+      text-align: center;
+      font-size: 16px;
+      color: #666;
+      margin-top: 20px;
+      line-height: 1.6;
+    }
+
+    /* 适配老年机/小屏手机，进一步放大触控区域 */
+    @media (max-width: 480px) {
+      /* 适配小屏：调整返回按钮尺寸 */
+      .back-btn {
+        width: 55px;
+        height: 55px;
+        font-size: 22px;
+        top: 15px;
+        left: 15px;
+      }
+      .header h1 {
+        font-size: 26px;
+      }
+      input {
+        font-size: 20px;
+        padding: 18px 16px;
+      }
+      .voice-btn {
+        width: 55px;
+        height: 55px;
+      }
+      .submit-btn, .send-code {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  
+  <button class="back-btn" onclick="goBack()" title="返回身份选择页面">←</button>
+
+  <div class="container">
+    <div class="header">
+      <h1>智伴晚晴·青年助老驿站</h1>
+      <p>👴 老人端 · 快捷验证</p>
+    </div>
+
+    <div class="content">
+      
+      <div class="tip">
+        请输入手机号接收验证码<br/>
+        <em>仅用于联系您，信息严格保密</em>
+      </div>
+
+      <!-- 手机号输入+语音输入 -->
+      <div class="form-group">
+        <label for="phone">手机号码</label>
+        <div class="input-with-voice">
+          <input type="tel" id="phone" placeholder="请输入11位手机号" maxlength="11" autocomplete="tel" />
+          <button class="voice-btn" onclick="startVoiceInput()" title="语音输入手机号，无需手动打字">🎤</button>
+        </div>
+      </div>
+
+      <!-- 验证码输入+获取 -->
+      <div class="form-group">
+        <label for="code">短信验证码</label>
+        <input type="text" id="code" placeholder="请输入6位数字验证码" maxlength="6" inputmode="numeric" />
+        <button class="send-code" onclick="sendCode()" id="sendCodeBtn">获取验证码</button>
+      </div>
+
+
+      <button class="submit-btn" onclick="handleSubmit()" id="submitBtn" disabled>确认验证</button>
+
+      
+      <div class="memo-tip">
+        同一设备将自动记忆手机号<br/>
+        下次使用无需重复输入
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 全局变量：存储老人端验证码和过期时间
+    let elderCaptcha = '';
+    let elderCaptchaExpire = 0;
+  
+    // 语音播报函数（来自 index.html）
+    function speak(text) {
+      if ('speechSynthesis' in window) {
+        speechSynthesis.cancel(); // 取消之前的播报
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'zh-CN';
+        utter.rate = 0.9;   // 语速稍慢，适合老人
+        utter.volume = 1;
+        utter.pitch = 1.1;
+        speechSynthesis.speak(utter);
+      }
+    }
+  
+    // 返回首页
+    function goBack() {
+      window.location.href = 'index.html';
+    }
+  
+    // 页面加载：读取本地记忆手机号
+    window.onload = function() {
+      const savedPhone = localStorage.getItem('elderPhone');
+      if (savedPhone) {
+        document.getElementById('phone').value = savedPhone;
+        checkForm();
+      }
+      document.getElementById('phone').addEventListener('input', checkForm);
+      document.getElementById('code').addEventListener('input', checkForm);
+    };
+  
+    function checkForm() {
+      const phone = document.getElementById('phone').value;
+      const code = document.getElementById('code').value;
+      const submitBtn = document.getElementById('submitBtn');
+      const sendCodeBtn = document.getElementById('sendCodeBtn');
+      const isPhoneValid = /^1[3-9]\d{9}$/.test(phone);
+      const isCodeValid = code.length === 6 && /^\d{6}$/.test(code);
+      submitBtn.disabled = !(isPhoneValid && isCodeValid);
+      sendCodeBtn.disabled = !isPhoneValid;
+    }
+  
+    function generateCaptcha() {
+      return Math.floor(100000 + Math.random() * 900000).toString();
+    }
+  
+    function startCountdown(btn) {
+      let count = 60;
+      btn.disabled = true;
+      btn.innerText = `${count}秒后重新获取`;
+      const timer = setInterval(() => {
+        count--;
+        btn.innerText = `${count}秒后重新获取`;
+        if (count <= 0) {
+          clearInterval(timer);
+          btn.disabled = false;
+          btn.innerText = '获取验证码';
+        }
+      }, 1000);
+    }
+  
+    function sendCode() {
+      const phone = document.getElementById('phone').value;
+      const btn = document.getElementById('sendCodeBtn');
+      const codeInput = document.getElementById('code'); // 获取验证码输入框
+      if (!phone) {
+        alert('请先输入手机号');
+        return;
+      }
+      if (!/^1[3-9]\d{9}$/.test(phone)) {
+        alert('请输入正确的11位手机号');
+        return;
+      }
+      elderCaptcha = generateCaptcha();
+      elderCaptchaExpire = Date.now() + 5 * 60 * 1000;
+      const smsTip = `【智伴晚晴】验证码：${elderCaptcha}（有效期5分钟）。您正在使用短信验证码登录功能，验证码提供他人可能导致账号被盗，请勿转发或泄漏。`;
+      alert(`✅ 短信已发送至您的手机：\n${smsTip}`);
+      // ✅ 核心修改：自动将验证码填入输入框
+      codeInput.value = elderCaptcha;
+      checkForm(); // 触发表单校验，自动激活确认按钮
+      startCountdown(btn);
+    }
+
+  
+    function uint8ToBase64(uint8Array) {
+      let binary = '';
+      const chunkSize = 1024; // 分批处理，避免大数组导致栈溢出
+      for (let i = 0; i < uint8Array.length; i += chunkSize) {
+        const chunk = uint8Array.subarray(i, i + chunkSize);
+        binary += String.fromCharCode.apply(null, chunk);
+      }
+      return btoa(binary);
+    }
+
+ 
+    async function checkMicrophonePermission() {
+      try {
+        if (navigator.permissions && navigator.permissions.query) {
+          const status = await navigator.permissions.query({ name: 'microphone' });
+          if (status.state === 'denied') {
+            throw new Error('麦克风权限已被拒绝，请在系统设置中开启');
+          }
+        }
+        return true;
+      } catch (error) {
+        console.warn('权限检测失败，继续尝试采集：', error);
+        return true;
+      }
+    }
+
+    async function captureAudio() {
+      await checkMicrophonePermission();
+      
+      const audioConstraints = {
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+          channelCount: 1,
+          sampleRate: 16000,
+          sampleSize: 16
+        }
+      };
+
+      const stream = await navigator.mediaDevices.getUserMedia(audioConstraints);
+
+      let mimeType = 'audio/webm;codecs=opus';
+      if (!MediaRecorder.isTypeSupported(mimeType)) {
+        mimeType = 'audio/mp4;codecs=mp4a.40.2';
+        if (!MediaRecorder.isTypeSupported(mimeType)) {
+          mimeType = 'audio/wav';
+        }
+      }
+
+      const mediaRecorder = new MediaRecorder(stream, { mimeType });
+      console.log('使用音频格式：', mimeType);
+
+      const audioChunks = [];
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data.size > 0) {
+          audioChunks.push(e.data);
+        }
+      };
+
+      mediaRecorder.start(500);
+
+      const stop = async () => {
+        return new Promise((resolve, reject) => {
+          mediaRecorder.onstop = async () => {
+            try {
+              stream.getTracks().forEach(track => track.stop());
+
+              if (audioChunks.length === 0) {
+                reject(new Error('未采集到任何音频数据，请靠近麦克风重试'));
+                return;
+              }
+
+              const audioBlob = new Blob(audioChunks, { type: mimeType });
+              let audioContext;
+              try {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+              } catch (error) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+              }
+
+              const arrayBuffer = await audioBlob.arrayBuffer();
+              const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
+              const channelData = audioBuffer.getChannelData(0);
+              const int16Array = new Int16Array(channelData.length);
+              for (let i = 0; i < channelData.length; i++) {
+                const sample = Math.max(-1, Math.min(1, channelData[i]));
+                int16Array[i] = sample < 0 ? sample * 0x8000 : sample * 0x7fff;
+              }
+
+              // 分批转换Base64
+              const byteArray = new Uint8Array(int16Array.buffer);
+              const base64 = uint8ToBase64(byteArray);
+              resolve(base64);
+            } catch (error) {
+              reject(new Error('音频格式转换失败：' + error.message));
+            }
+          };
+
+          mediaRecorder.stop();
+        });
+      };
+
+      return { stop };
+    }
+
+ 
+    async function recognizePhoneNumber(audioBase64) {
+      try {
+        // 你的阿里云后端地址
+        const backendUrl = 'http://118.31.245.176:3000/api/voice/recognize';
+
+        const response = await fetch(backendUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ audioBase64: audioBase64 })
+        });
+
+        if (!response.ok) {
+          throw new Error(`后端接口返回错误：${response.status}`);
+        }
+
+        const result = await response.json();
+        if (result.code === 0) {
+          return result.result;
+        } else {
+          throw new Error(result.msg || '识别失败');
+        }
+      } catch (error) {
+        console.error('调用后端失败：', error);
+        throw error;
+      }
+    }
+  
+
+    async function startVoiceInput() {
+      const phoneInput = document.getElementById('phone');
+      const voiceBtn = document.querySelector('.voice-btn');
+  
+      // 清空输入框（保留原有逻辑）
+      phoneInput.value = '';
+      checkForm();
+  
+      // 替换原生识别检测为MediaRecorder检测（适配更多设备）
+      if (!navigator.mediaDevices || !MediaRecorder) {
+        alert('❌ 当前设备不支持语音录制\n请使用最新版浏览器或APP');
+        return;
+      }
+  
+      // 保留原有按钮状态变化
+      voiceBtn.innerHTML = '🎙️';
+      voiceBtn.style.background = '#e91e63'; // 红色表示录音准备中
+  
+      const promptAudio = new Audio('audio/11.mp3');
+      promptAudio.volume = 1;
+  
+      // 音频播放失败的降级处理（兼容浏览器限制）
+      promptAudio.onerror = () => {
+        alert('提示音频播放失败，将直接开始录音');
+        startRecording(); // 播放失败则直接开始录音
+      };
+  
+      // 音频播放完成后开始录音
+      promptAudio.onended = async () => {
+        await startRecording(); // 音频播放完成后执行录音逻辑
+      };
+  
+      // 播放提示音频
+      try {
+        await promptAudio.play();
+      } catch (error) {
+        console.warn('音频自动播放失败，降级为直接开始录音：', error);
+        startRecording(); // 自动播放失败则直接开始录音
+      }
+  
+      async function startRecording() {
+        try {
+          // 调用新的音频采集函数
+          const { stop } = await captureAudio();
+  
+          
+          setTimeout(async () => {
+            try {
+              const audioBase64 = await stop();
+              // 调用百度语音API识别
+              const transcript = await recognizePhoneNumber(audioBase64);
+              console.log('百度语音识别结果:', transcript);
+  
+              // 保留原有数字处理逻辑
+              let digits = transcript
+                .replace(/零/g, '0')
+                .replace(/幺|一/g, '1')
+                .replace(/二/g, '2')
+                .replace(/三/g, '3')
+                .replace(/四/g, '4')
+                .replace(/五/g, '5')
+                .replace(/六/g, '6')
+                .replace(/七/g, '7')
+                .replace(/八/g, '8')
+                .replace(/九/g, '9')
+                .replace(/\D/g, ''); // 只保留数字
+  
+              // 限制最多11位（保留原有逻辑）
+              digits = digits.substring(0, 11);
+  
+              // 填入输入框（保留原有逻辑）
+              phoneInput.value = digits;
+              checkForm(); // 触发校验
+  
+              // 恢复按钮样式（保留原有逻辑）
+              voiceBtn.innerHTML = '🎤';
+              voiceBtn.style.background = '#29b67d';
+  
+              // 保留原有语音反馈逻辑
+              if (digits.length === 11 && /^1[3-9]/.test(digits)) {
+                speak(`已识别手机号：${digits.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2')}`);
+              } else if (digits) {
+                speak('识别完成，请检查号码是否正确');
+              } else {
+                speak('未识别到有效号码，请重试');
+              }
+            } catch (error) {
+              // 保留原有错误处理
+              voiceBtn.innerHTML = '🎤';
+              voiceBtn.style.background = '#29b67d';
+              let msg = error.message || '语音识别失败';
+              speak(msg);
+              alert(`❌ ${msg}`);
+            }
+          }, 5000); // 录音时长改为5秒
+        } catch (error) {
+          // 保留原有错误处理
+          voiceBtn.innerHTML = '🎤';
+          voiceBtn.style.background = '#29b67d';
+          let errorMsg = error.message || '无法启动音频源';
+          if (errorMsg.includes('not allowed') || errorMsg.includes('denied')) {
+            errorMsg = '麦克风权限被拒绝，请在APP权限设置中开启';
+          } else if (errorMsg.includes('start audio source')) {
+            errorMsg = '无法访问麦克风，请检查是否被其他应用占用';
+          }
+          speak(errorMsg);
+          alert(`❌ ${errorMsg}`);
+        }
+      }
+    }
+  
+    function handleSubmit() {
+      const phone = document.getElementById('phone').value;
+      const code = document.getElementById('code').value;
+  
+      if (!code) {
+        alert('请先输入验证码');
+        return;
+      }
+      if (code.length !== 6 || !/^\d{6}$/.test(code)) {
+        alert('验证码应为6位数字，请重新输入');
+        return;
+      }
+      if (!elderCaptcha) {
+        alert('请先点击“获取验证码”按钮获取短信验证码');
+        return;
+      }
+      if (Date.now() > elderCaptchaExpire) {
+        alert('验证码已过期（有效期5分钟），请重新获取');
+        return;
+      }
+      if (code !== elderCaptcha) {
+        alert('验证码输入错误，请核对后重新输入');
+        return;
+      }
+  
+      localStorage.setItem('elderPhone', phone);
+      window.location.href = 'old1.html';
+    }
+  </script>
+</body>
+</html>

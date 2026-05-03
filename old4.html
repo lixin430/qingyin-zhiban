@@ -1,0 +1,1090 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>智伴晚晴・数字生活教程</title>
+  <style>
+    /* 全局适老化样式 */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    }
+    body {
+      background-color: #f9f7f0;
+      color: #333;
+      padding: 20px 16px 100px;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    .back-btn {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #fff;
+      color: #29b67d;
+      border: 2px solid #29b67d;
+      font-size: 24px;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+      box-shadow: 0 3px 8px rgba(41, 182, 125, 0.2);
+      transition: all 0.3s ease;
+    }
+    .back-btn:hover {
+      background: #29b67d;
+      color: #fff;
+      transform: scale(1.05);
+    }
+
+    .page-title {
+      text-align: center;
+      font-size: 40px;
+      font-weight: bold;
+      color: #2c6f4d;
+      margin: 20px 0 20px;
+    }
+
+    .search-section {
+      max-width: 480px;
+      margin: 0 auto 25px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .search-input {
+      flex: 1;
+      padding: 16px;
+      font-size: 20px;
+      border: 2px solid #ddd;
+      border-radius: 12px;
+      outline: none;
+    }
+    .search-voice-btn {
+      width: 50px;
+      height: 50px;
+      background: #2c6f4d;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .category-tabs {
+      max-width: 480px;
+      margin: 0 auto 25px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      white-space: nowrap;
+      -webkit-overflow-scrolling: touch;
+    }
+    .category-tab {
+      display: inline-block;
+      padding: 12px 20px;
+      font-size: 18px;
+      border-radius: 20px;
+      background: #e0e0e0;
+      color: #555;
+      margin-right: 10px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .category-tab.active {
+      background: #2c6f4d;
+      color: white;
+    }
+
+    .tutorial-list {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .tutorial-item {
+      background: white;
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+      display: flex;
+      gap: 20px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+    .tutorial-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.12);
+    }
+
+    .tutorial-icon {
+      font-size: 48px;
+      color: #2c6f4d;
+      flex-shrink: 0;
+    }
+
+    .tutorial-text {
+      flex: 1;
+    }
+    .tutorial-title {
+      font-size: 22px;
+      font-weight: bold;
+      color: #2c3e50;
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+    .tutorial-desc {
+      font-size: 18px;
+      color: #666;
+      line-height: 1.6;
+    }
+
+    .voice-control {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2c6f4d;
+      color: white;
+      border: none;
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      font-size: 24px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(44, 111, 77, 0.4);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.6);
+      z-index: 1000;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .modal-content {
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      max-width: 500px;
+      margin: 40px auto;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+      position: relative;
+    }
+
+    /* 视频区域：初始隐藏，点击按钮展开 */
+    .video-toggle-btn {
+      background: #e0e0e0;
+      color: #555;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 18px;
+      cursor: pointer;
+      margin-bottom: 20px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .modal-video-container {
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 20px;
+      border-radius: 12px;
+      height: 300px;
+      cursor: pointer;
+      display: none; /* 默认隐藏 */
+    }
+    
+    /* 视频播放器样式 */
+    .tutorial-video {
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
+      cursor: pointer;
+      background: #000;
+    }
+
+    .modal-title {
+      font-size: 26px;
+      color: #2c6f4d;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+    .modal-steps {
+      font-size: 18px;
+      line-height: 1.8;
+      color: #444;
+      margin-bottom: 20px;
+    }
+    .modal-nav {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 25px;
+    }
+    .nav-btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .prev-btn { background: #e0e0e0; color: #555; }
+    .next-btn { background: #2c6f4d; color: white; }
+    .close-btn {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      font-size: 28px;
+      background: none;
+      border: none;
+      color: #666;
+      cursor: pointer;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 视频放大模态框 */
+    .video-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.95);
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .video-modal .tutorial-video {
+      max-width: 90%;
+      max-height: 80vh;
+      height: auto;
+    }
+    .close-video-modal {
+      position: absolute;
+      top: 20px;
+      right: 30px;
+      color: white;
+      font-size: 36px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      width: 50px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      font-size: 18px;
+      color: #7f8c8d;
+      line-height: 1.5;
+    }
+
+    /* 语音识别状态提示 */
+    .voice-recognition-status {
+      position: absolute;
+      top: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fff;
+      color: #2c6f4d;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 16px;
+      display: none;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      z-index: 999;
+      animation: fadeInOut 2s ease-in-out;
+    }
+	
+	.page-title {
+	  text-align: center;
+	  font-size: 40px;
+	  font-weight: bold;
+	  color: #2c6f4d;
+	  margin: 20px 0 30px;
+	  padding-bottom: 15px;
+	  border-bottom: 2px solid #e8f5e9;
+	}
+    @keyframes fadeInOut {
+      0%, 100% { opacity: 0; }
+      20% { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <button class="back-btn" onclick="goToOld1()" title="返回上一级">←</button>
+
+  <h1 class="page-title">数字生活教程</h1>
+
+  <!-- 搜索区域 -->
+  <div class="search-section">
+    <input type="text" class="search-input" id="searchInput" placeholder="搜索教程（如微信、打车、挂号）">
+    <button class="search-voice-btn" onclick="startVoiceSearch()">🎤</button>
+  </div>
+
+  <!-- 语音识别状态提示 -->
+  <div class="voice-recognition-status" id="voiceStatus"></div>
+
+  <!-- 分类标签栏 -->
+  <div class="category-tabs">
+    <div class="category-tab active" data-category="all" onclick="filterByCategory('all')">全部</div>
+    <div class="category-tab" data-category="chat" onclick="filterByCategory('chat')">聊天沟通</div>
+    <div class="category-tab" data-category="life" onclick="filterByCategory('life')">生活出行</div>
+    <div class="category-tab" data-category="hospital" onclick="filterByCategory('hospital')">医疗健康</div>
+    <div class="category-tab" data-category="ent" onclick="filterByCategory('ent')">娱乐休闲</div>
+  </div>
+
+  <!-- 教程列表 -->
+  <div class="tutorial-list" id="tutorialList"></div>
+
+  <!-- 全局语音按钮 -->
+  <button class="voice-control" id="globalVoiceBtn" onclick="toggleGlobalVoice()">🔊</button>
+
+  <!-- 详情模态框 -->
+  <div class="modal" id="tutorialModal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeModal()">×</button>
+      
+      <h2 class="modal-title" id="modalTitle">微信视频通话</h2>
+      <div class="modal-steps" id="modalSteps"></div>
+
+      <!-- 视频展示区域 -->
+      <button class="video-toggle-btn" onclick="toggleVideoSection()">点击查看教程视频</button>
+      <div class="modal-video-container" id="videoContainer">
+        <video class="tutorial-video" id="tutorialVideo" controls>
+          您的浏览器不支持HTML5视频播放，请升级浏览器
+        </video>
+      </div>
+
+      <div class="modal-nav">
+        <button class="nav-btn prev-btn" onclick="prevStep()">上一节</button>
+        <button class="nav-btn next-btn" onclick="nextStep()">下一节</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  // 全局变量定义
+  let currentTutorialIndex = 0;
+  let currentCategory = "all";
+  let isGlobalSpeaking = false;
+  let hasPlayedIntro = false;
+  let searchAudioRecorder = null;
+  let isSearchRecording = false;
+  
+  // 音频相关全局变量（替换原speechUtterance）
+  let currentAudio = null;        // 当前播放的音频对象
+  let currentAudioList = [];      // 当前待播放的音频列表
+  let currentAudioIndex = 0;      // 当前播放的音频索引
+  
+  // 音频文件映射表（按你的要求配置路径和对应关系）
+  const audioMap = {
+    guide: ["audio/22.mp3"],                                    // 引导语
+    tutorial1: ["audio/23.mp3", "audio/24.mp3"],                // 微信视频通话
+    tutorial2: ["audio/25.mp3", "audio/26.mp3"],                // 手机打车（滴滴出行）
+    tutorial3: ["audio/34.mp3", "audio/27.mp3"],                // 医院线上挂号
+    tutorial4: ["audio/28.mp3", "audio/29.mp3"],                // 网上买菜（美团买菜）
+    tutorial5: ["audio/30.mp3", "audio/31.mp3"],                // 听戏曲/音乐（喜马拉雅）
+    tutorial6: ["audio/32.mp3", "audio/33.mp3"]                 // 微信发红包/转账
+  };
+  
+  // 页面跳转函数（多重保障）
+  function goToOld1() {
+    try {
+      console.log('=== 开始跳转 ===');
+      console.log('当前页面URL:', window.location.href);
+      console.log('目标URL:', 'old1.html');
+      
+      window.location.replace('old1.html');
+      
+      setTimeout(() => {
+        if (window.location.href.indexOf('old1.html') === -1) {
+          console.log('replace跳转失败，尝试href方式');
+          window.location.href = 'old1.html';
+        }
+      }, 500);
+      
+      setTimeout(() => {
+        if (window.location.href.indexOf('old1.html') === -1) {
+          console.log('href跳转也失败，尝试open方式');
+          window.open('old1.html', '_self');
+          alert('已尝试多种跳转方式，请检查文件路径是否正确');
+        }
+      }, 1000);
+      
+    } catch (error) {
+      console.error('跳转过程出错:', error);
+      window.open('old1.html', '_blank');
+    }
+  }
+  
+  // 教程数据（替换imgs为video）
+  const tutorials = [{
+          id: 1,
+          category: "chat",
+          icon: "📱",
+          title: "微信视频通话",
+          desc: "和远方的亲人面对面聊天",
+          steps: "1. 打开微信\n2. 点击右上角“+”号\n3. 选择“视频通话”\n4. 选择联系人即可开始",
+          keywords: ["微信", "视频", "通话"],
+          video: "./img/1.mp4"  // 单个视频文件路径
+      },
+      {
+          id: 2,
+          category: "life",
+          icon: "🚕",
+          title: "手机打车（滴滴出行）",
+          desc: "一键叫车，安全又方便",
+          steps: "1. 打开滴滴出行App\n2. 确认上车地点\n3. 选择车型\n4. 点击“呼叫”等待司机接单",
+          keywords: ["打车", "滴滴", "叫车"],
+          video: "./img/2.mp4"
+      },
+      {
+          id: 3,
+          category: "hospital",
+          icon: "🏥",
+          title: "医院线上挂号",
+          desc: "不用排队，在家预约专家",
+          steps: "1. 打开“健康160”或医院公众号\n2. 选择科室和医生\n3. 选择就诊时间\n4. 支付挂号费完成预约",
+          keywords: ["挂号", "医院", "看病", "预约"],
+          video: "./img/3.mp4"
+      },
+      {
+          id: 4,
+          category: "life",
+          icon: "🛒",
+          title: "网上买菜（美团买菜）",
+          desc: "新鲜蔬菜送到家门口",
+          steps: "1. 打开美团买菜\n2. 选择附近门店\n3. 挑选商品加入购物车\n4. 结算并选择配送时间",
+          keywords: ["买菜", "网购", "美团", "购物"],
+          video: "./img/4.mp4"
+      },
+      {
+          id: 5,
+          category: "ent",
+          icon: "🎵",
+          title: "听戏曲/音乐（喜马拉雅）",
+          desc: "随时随地享受经典曲目",
+          steps: "1. 打开喜马拉雅App\n2. 搜索“京剧”或“黄梅戏”\n3. 点击播放\n4. 可添加到收藏夹",
+          keywords: ["听戏", "戏曲", "音乐", "喜马拉雅"],
+          video: "./img/5.mp4"
+      },
+      {
+          id: 6,
+          category: "chat",
+          icon: "🧧",
+          title: "微信发红包/转账",
+          desc: "给家人发红包，简单又快捷",
+          steps: "1. 打开微信聊天框\n2. 点击右下角“+”号\n3. 选择“红包”或“转账”\n4. 输入金额确认发送",
+          keywords: ["红包", "转账", "微信"],
+          video: "./img/6.mp4"
+      }
+  ];
+  
+  // ✅ 修正版：只删除标点符号，保留中文、英文、数字、空格
+  function removePunctuation(str) {
+    if (!str) return '';
+    return str.replace(/[^\u4e00-\u9fa5a-zA-Z0-9\s]/g, '');
+  }
+  
+  // ====================== 音频播放核心函数 ======================
+  // 停止所有音频播放
+  function stopAllAudio() {
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio.currentTime = 0;
+      currentAudio = null;
+    }
+    currentAudioList = [];
+    currentAudioIndex = 0;
+  }
+  
+  // 播放音频列表（支持顺序播放多个音频）
+  function playAudioList(audioKeys) {
+    // 停止当前播放的音频
+    stopAllAudio();
+    
+    // 获取完整的音频文件路径列表
+    currentAudioList = [];
+    audioKeys.forEach(key => {
+      if (audioMap[key]) {
+        currentAudioList = currentAudioList.concat(audioMap[key]);
+      }
+    });
+    
+    if (currentAudioList.length === 0) {
+      console.warn('无可用音频文件');
+      return;
+    }
+    
+    // 开始播放第一个音频
+    currentAudioIndex = 0;
+    playCurrentAudio();
+  }
+  
+  // 播放当前索引的音频
+  function playCurrentAudio() {
+    if (currentAudioIndex >= currentAudioList.length) {
+      // 播放完成
+      currentAudioIndex = 0;
+      currentAudioList = [];
+      // 恢复全局语音按钮状态
+      if (isGlobalSpeaking) {
+        isGlobalSpeaking = false;
+        document.getElementById('globalVoiceBtn').innerHTML = '🔊';
+      }
+      return;
+    }
+    
+    const audioPath = currentAudioList[currentAudioIndex];
+    currentAudio = new Audio(audioPath);
+    
+    // 音频加载失败处理
+    currentAudio.onerror = function() {
+      console.error(`音频文件加载失败: ${audioPath}`);
+      alert(`音频文件${audioPath}加载失败，请检查文件路径是否正确`);
+      // 尝试播放下一个音频
+      currentAudioIndex++;
+      playCurrentAudio();
+    };
+    
+    // 音频播放结束，自动播放下一个
+    currentAudio.onended = function() {
+      currentAudioIndex++;
+      playCurrentAudio();
+    };
+    
+    // 播放音频
+    currentAudio.play().catch(function(error) {
+      console.error('音频播放失败:', error);
+      alert('音频播放失败：' + error.message + '，可能需要点击页面后再试');
+      // 尝试播放下一个音频
+      currentAudioIndex++;
+      playCurrentAudio();
+    });
+  }
+  
+  // 根据教程ID获取音频key
+  function getTutorialAudioKey(tutorialId) {
+    return `tutorial${tutorialId}`;
+  }
+  
+  // ====================== 页面初始化 ======================
+  window.addEventListener('DOMContentLoaded', function() {
+    console.log('=== DOM完全加载 ===');
+    
+    renderTutorialList();
+    
+    const searchInput = document.getElementById('searchInput');
+    if (searchInput) {
+      searchInput.addEventListener('input', renderTutorialList);
+      console.log('搜索框事件绑定成功');
+    } else {
+      console.error('❌ 搜索框元素未找到！');
+    }
+    
+    const modal = document.getElementById('tutorialModal');
+    if (modal) {
+      modal.addEventListener('click', function(e) {
+        if (e.target === this) closeModal();
+      });
+      console.log('模态框事件绑定成功');
+    }
+    
+    // 播放引导音频（替换原文字合成）
+    setTimeout(() => {
+      if (!hasPlayedIntro) {
+        playAudioList(['guide']);
+        hasPlayedIntro = true;
+      }
+    }, 800);
+    
+    console.log('goToOld1函数状态:', typeof goToOld1);
+  });
+  
+  // ====================== 百度语音API相关函数（保持不变） ======================
+  function uint8ToBase64(uint8Array) {
+    let binary = '';
+    const chunkSize = 1024;
+    for (let i = 0; i < uint8Array.length; i += chunkSize) {
+      const chunk = uint8Array.subarray(i, i + chunkSize);
+      binary += String.fromCharCode.apply(null, chunk);
+    }
+    return btoa(binary);
+  }
+  
+  async function checkMicrophonePermission() {
+    try {
+      if (navigator.permissions && navigator.permissions.query) {
+        const status = await navigator.permissions.query({ name: 'microphone' });
+        if (status.state === 'denied') {
+          throw new Error('麦克风权限已被拒绝，请在系统设置中开启');
+        }
+      }
+      return true;
+    } catch (error) {
+      console.warn('权限检测失败，继续尝试采集：', error);
+      return true;
+    }
+  }
+  
+  async function captureAudio() {
+    await checkMicrophonePermission();
+    
+    const audioConstraints = {
+      audio: {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true,
+        channelCount: 1,
+        sampleRate: 16000,
+        sampleSize: 16
+      }
+    };
+  
+    const stream = await navigator.mediaDevices.getUserMedia(audioConstraints);
+  
+    let mimeType = 'audio/webm;codecs=opus';
+    if (!MediaRecorder.isTypeSupported(mimeType)) {
+      mimeType = 'audio/mp4;codecs=mp4a.40.2';
+      if (!MediaRecorder.isTypeSupported(mimeType)) {
+        mimeType = 'audio/wav';
+      }
+    }
+  
+    const mediaRecorder = new MediaRecorder(stream, { mimeType });
+    const audioChunks = [];
+  
+    mediaRecorder.ondataavailable = (e) => {
+      if (e.data.size > 0) {
+        audioChunks.push(e.data);
+      }
+    };
+  
+    mediaRecorder.start(500);
+  
+    const stop = async () => {
+      return new Promise((resolve, reject) => {
+        if (!mediaRecorder) {
+          reject(new Error('未在录音状态'));
+          return;
+        }
+  
+        mediaRecorder.onstop = async () => {
+          try {
+            stream.getTracks().forEach(track => track.stop());
+  
+            if (audioChunks.length === 0) {
+              reject(new Error('未采集到任何音频数据，请靠近麦克风重试'));
+              return;
+            }
+  
+            const audioBlob = new Blob(audioChunks, { type: mimeType });
+            let audioContext;
+            try {
+              audioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+            } catch (error) {
+              audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+  
+            const arrayBuffer = await audioBlob.arrayBuffer();
+            const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
+            const channelData = audioBuffer.getChannelData(0);
+            const int16Array = new Int16Array(channelData.length);
+            for (let i = 0; i < channelData.length; i++) {
+              const sample = Math.max(-1, Math.min(1, channelData[i]));
+              int16Array[i] = sample < 0 ? sample * 0x8000 : sample * 0x7fff;
+            }
+  
+            const byteArray = new Uint8Array(int16Array.buffer);
+            const base64 = uint8ToBase64(byteArray);
+            resolve(base64);
+          } catch (error) {
+            reject(new Error('音频格式转换失败：' + error.message));
+          }
+        };
+  
+        mediaRecorder.stop();
+      });
+    };
+  
+    return { stop, mediaRecorder };
+  }
+  
+  async function recognizeVoice(audioBase64) {
+    try {
+      const backendUrl = 'http://118.31.245.176:3000/api/voice/recognize';
+  
+      const response = await fetch(backendUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ audioBase64: audioBase64 })
+      });
+  
+      if (!response.ok) {
+        throw new Error(`后端接口返回错误：${response.status}`);
+      }
+  
+      const result = await response.json();
+      console.log('百度API返回结果：', result);
+      if (result.code === 0) {
+        return result.result;
+      } else {
+        throw new Error(result.msg || '识别失败');
+      }
+    } catch (error) {
+      console.error('调用百度语音API失败：', error);
+      throw error;
+    }
+  }
+  
+  // ====================== 核心功能函数（修改视频相关部分） ======================
+  function renderTutorialList() {
+    const container = document.getElementById('tutorialList');
+    const searchInput = document.getElementById('searchInput');
+    
+    if (!container) {
+      console.error('❌ 教程列表容器未找到！');
+      return;
+    }
+    if (!searchInput) {
+      console.error('❌ 搜索框元素未找到！');
+      container.innerHTML = `<div class="empty-state">页面加载异常，请刷新重试</div>`;
+      return;
+    }
+  
+    const searchKey = removePunctuation(searchInput.value.trim().toLowerCase());
+    console.log('🔍 当前搜索关键词（清理后）：', searchKey);
+  
+    let filteredTutorials = tutorials;
+    if (currentCategory !== 'all') {
+      filteredTutorials = filteredTutorials.filter(item => item.category === currentCategory);
+    }
+    if (searchKey) {
+      filteredTutorials = filteredTutorials.filter(item => 
+        removePunctuation(item.title.toLowerCase()).includes(searchKey) ||
+        removePunctuation(item.desc.toLowerCase()).includes(searchKey) ||
+        (item.keywords && item.keywords.some(kw => removePunctuation(kw.toLowerCase()).includes(searchKey)))
+      );
+    }
+  
+    if (filteredTutorials.length === 0) {
+      container.innerHTML = `<div class="empty-state">暂无相关教程，换个关键词试试吧～</div>`;
+      return;
+    }
+  
+    let html = '';
+    filteredTutorials.forEach((item, index) => {
+      html += `
+        <div class="tutorial-item" onclick="openTutorial(${index})">
+          <div class="tutorial-icon">${item.icon}</div>
+          <div class="tutorial-text">
+            <div class="tutorial-title">${item.title}</div>
+            <div class="tutorial-desc">${item.desc}</div>
+          </div>
+        </div>
+      `;
+    });
+    container.innerHTML = html;
+  }
+  
+  function getFilteredTutorials() {
+    const searchInput = document.getElementById('searchInput');
+    if (!searchInput) {
+      console.error('❌ 搜索框元素未找到！');
+      return tutorials;
+    }
+    
+    const rawValue = searchInput.value;
+    const searchKey = removePunctuation(rawValue.trim().toLowerCase());
+    console.log('🔍 getFilteredTutorials 使用的关键词：', searchKey);
+    
+    let filtered = tutorials;
+    if (currentCategory !== 'all') {
+      filtered = filtered.filter(item => item.category === currentCategory);
+    }
+    if (searchKey) {
+      filtered = filtered.filter(item =>
+        removePunctuation(item.title.toLowerCase()).includes(searchKey) ||
+        removePunctuation(item.desc.toLowerCase()).includes(searchKey) ||
+        (item.keywords && item.keywords.some(kw => removePunctuation(kw.toLowerCase()).includes(searchKey)))
+      );
+    }
+    console.log('✅ 过滤后教程数量：', filtered.length);
+    return filtered;
+  }
+  
+  function openTutorial(index) {
+    const filtered = getFilteredTutorials();
+    if (index < 0 || index >= filtered.length) {
+      console.warn('无效教程索引');
+      return;
+    }
+    currentTutorialIndex = index;
+    const item = filtered[index];
+  
+    document.getElementById('modalTitle').innerText = item.title;
+    document.getElementById('modalSteps').innerHTML = item.steps.replace(/\n/g, '<br>');
+  
+    // 初始化视频区域
+    const videoContainer = document.getElementById('videoContainer');
+    videoContainer.style.display = 'none';
+    document.querySelector('.video-toggle-btn').textContent = '点击查看教程视频';
+    
+    // 设置视频源
+    const videoElement = document.getElementById('tutorialVideo');
+    videoElement.src = item.video;
+    videoElement.load(); // 重新加载视频
+    
+    // 绑定视频放大事件
+    videoElement.onclick = () => enlargeVideo(item.video);
+  
+    document.getElementById('tutorialModal').style.display = 'block';
+    
+    // 播放对应教程的音频（替换原speakText）
+    const audioKey = getTutorialAudioKey(item.id);
+    playAudioList([audioKey]);
+  }
+  
+  function closeModal() {
+    document.getElementById('tutorialModal').style.display = 'none';
+    // 停止音频播放
+    stopAllAudio();
+    // 暂停视频播放
+    const videoElement = document.getElementById('tutorialVideo');
+    videoElement.pause();
+  }
+  
+  // 切换视频区域显示/隐藏
+  function toggleVideoSection() {
+    const videoContainer = document.getElementById('videoContainer');
+    const btn = document.querySelector('.video-toggle-btn');
+    if (videoContainer.style.display === 'none' || !videoContainer.style.display) {
+      videoContainer.style.display = 'block';
+      btn.textContent = '收起教程视频';
+    } else {
+      videoContainer.style.display = 'none';
+      btn.textContent = '点击查看教程视频';
+    }
+  }
+  
+  // 放大视频播放
+  function enlargeVideo(videoUrl) {
+    // 创建视频放大模态框
+    const videoModal = document.createElement('div');
+    videoModal.className = 'video-modal';
+    
+    // 创建关闭按钮
+    const closeBtn = document.createElement('button');
+    closeBtn.className = 'close-video-modal';
+    closeBtn.innerHTML = '×';
+    closeBtn.onclick = () => {
+      document.body.removeChild(videoModal);
+    };
+    
+    // 创建视频元素
+    const videoElement = document.createElement('video');
+    videoElement.className = 'tutorial-video';
+    videoElement.src = videoUrl;
+    videoElement.controls = true; // 显示控制栏（包含进度条、倍速等）
+    videoElement.autoplay = true; // 自动播放
+    
+    // 组装模态框
+    videoModal.appendChild(closeBtn);
+    videoModal.appendChild(videoElement);
+    document.body.appendChild(videoModal);
+  }
+  
+  function prevStep() {
+    const filtered = getFilteredTutorials();
+    if (currentTutorialIndex > 0) {
+      openTutorial(currentTutorialIndex - 1);
+    }
+  }
+  
+  function nextStep() {
+    const filtered = getFilteredTutorials();
+    if (currentTutorialIndex < filtered.length - 1) {
+      openTutorial(currentTutorialIndex + 1);
+    }
+  }
+  
+  // 全局语音按钮控制（播放/暂停引导音频）
+  function toggleGlobalVoice() {
+    const btn = document.getElementById('globalVoiceBtn');
+    if (isGlobalSpeaking) {
+      // 停止播放
+      stopAllAudio();
+      btn.innerHTML = '🔊';
+      isGlobalSpeaking = false;
+    } else {
+      // 播放引导音频
+      playAudioList(['guide']);
+      btn.innerHTML = '⏸️';
+      isGlobalSpeaking = true;
+    }
+  }
+  
+  function filterByCategory(category) {
+    currentCategory = category;
+    document.querySelectorAll('.category-tab').forEach(tab => {
+      tab.classList.toggle('active', tab.dataset.category === category);
+    });
+    renderTutorialList();
+  }
+  
+  // ====================== 语音搜索核心逻辑（保持不变） ======================
+  async function startVoiceSearch() {
+    const statusEl = document.getElementById('voiceStatus');
+    
+    if (searchAudioRecorder) {
+      try { searchAudioRecorder.mediaRecorder.stop(); } catch (e) {}
+      searchAudioRecorder = null;
+    }
+    isSearchRecording = false;
+  
+    if (!statusEl) {
+      console.error('❌ 语音状态提示元素 #voiceStatus 未找到！');
+      return;
+    }
+  
+    statusEl.textContent = '请说话...';
+    statusEl.style.display = 'block';
+  
+    if (!navigator.mediaDevices || !MediaRecorder) {
+      alert('您的浏览器不支持语音录制，请使用最新版浏览器或APP');
+      statusEl.textContent = '识别失败：浏览器不支持';
+      setTimeout(() => statusEl.style.display = 'none', 1500);
+      return;
+    }
+  
+    try {
+      const { stop, mediaRecorder } = await captureAudio();
+      searchAudioRecorder = { stop, mediaRecorder };
+      isSearchRecording = true;
+  
+      const recognitionTimer = setTimeout(async () => {
+        if (!isSearchRecording) return;
+        try {
+          const audioBase64 = await stop();
+          const transcript = await recognizeVoice(audioBase64);
+          processSearchResult(transcript);
+        } catch (error) {
+          statusEl.textContent = '识别超时，请重试';
+          setTimeout(() => statusEl.style.display = 'none', 1500);
+          console.error('语音搜索超时：', error);
+        } finally {
+          searchAudioRecorder = null;
+          isSearchRecording = false;
+        }
+      }, 5000);
+  
+      mediaRecorder.onstop = async () => {
+        clearTimeout(recognitionTimer);
+        if (!isSearchRecording) return;
+        try {
+          const audioBase64 = await stop();
+          const transcript = await recognizeVoice(audioBase64);
+          processSearchResult(transcript);
+        } catch (error) {
+          statusEl.textContent = '识别失败，请重试';
+          setTimeout(() => statusEl.style.display = 'none', 1500);
+          console.error('语音搜索失败：', error);
+        } finally {
+          searchAudioRecorder = null;
+          isSearchRecording = false;
+        }
+      };
+  
+    } catch (error) {
+      statusEl.textContent = '无法启动录音，请检查麦克风权限';
+      setTimeout(() => statusEl.style.display = 'none', 2000);
+      let msg = '无法启动录音';
+      if (error.message.includes('denied')) msg = '麦克风权限被拒绝，请在设置中开启';
+      alert(msg);
+      console.error('启动语音搜索录音失败：', error);
+    }
+  }
+  
+  // ✅ 最终修复版：语音识别后自动跳转到第一个匹配教程
+  function processSearchResult(transcript) {
+    console.log("🎙️ 识别到原始语音：", transcript);
+  
+    const searchInput = document.getElementById('searchInput');
+    const statusEl = document.getElementById('voiceStatus');
+  
+    if (!searchInput) {
+      console.error('❌ 搜索框未找到');
+      return;
+    }
+  
+    // ✅ 统一使用修正后的清理函数
+    const cleanText = removePunctuation(transcript).trim();
+  
+    // 1. 填入搜索框
+    searchInput.value = cleanText;
+  
+    // 2. 切换到“全部”分类（关键！避免分类过滤掉结果）
+    currentCategory = 'all';
+    document.querySelectorAll('.category-tab').forEach(tab => {
+      tab.classList.toggle('active', tab.dataset.category === 'all');
+    });
+  
+    // 3. 刷新列表
+    renderTutorialList();
+  
+    // 4. 显示识别结果
+    if (statusEl) {
+      statusEl.textContent = "已识别：" + transcript;
+      statusEl.style.display = "block";
+      setTimeout(() => statusEl.style.display = "none", 2000);
+    }
+  
+    // 5. 延迟后自动打开第一个匹配项
+    setTimeout(() => {
+      const filtered = getFilteredTutorials();
+      if (filtered.length > 0) {
+        openTutorial(0);
+      } else {
+        // 无结果提示（如需音频提示可在此添加）
+        // playAudioList(['noResult']);
+      }
+    }, 800); // 留出渲染时间
+  }
+  </script>
+</body>
+</html>

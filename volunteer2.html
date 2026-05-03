@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>需求大厅 - 志愿者端</title>
+    <style>
+        /* ============= 全局样式 ============= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-green: #29b67d; /* 青绿色 */
+            --danger-red: #e53935;
+            --warning-yellow: #ff9800;
+            --success-green: #4caf50;
+            --text-main: #333;
+            --bg-light: #f8f9fa;
+            --border-color: #ddd;
+            --shadow: 0 2px 8px rgba(0,0,0,0.1);
+            --font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 1rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        /* ========== 新增：标题+返回按钮容器 ========== */
+        .title-header {
+            position: relative; /* 作为返回按钮定位的参考 */
+            margin-bottom: 1.5rem; /* 与筛选栏保持间距 */
+        }
+
+        /* ========== 返回按钮样式调整 ========== */
+        .back-btn {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%); /* 垂直居中对齐标题 */
+            padding: 0.6rem 1.2rem;
+            background: var(--primary-green);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: background 0.2s ease;
+            /* 适配移动端：限制最小宽度，避免挤压 */
+            min-width: 100px;
+        }
+        .back-btn:hover {
+            background: #1e8a5c;
+        }
+
+        /* ============= 标题样式调整 ============= */
+        .page-title {
+            font-size: 1.8rem;
+            color: var(--primary-green);
+            text-align: center; /* 标题居中 */
+            margin: 0; /* 清除原有margin，由title-header控制间距 */
+            padding: 0.5rem 0; /* 增加上下内边距，让按钮垂直居中更协调 */
+        }
+
+        /* ============= 筛选栏 ============= */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            background: white;
+            padding: 1.2rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            align-items: center;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .filter-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        .filter-group select,
+        .filter-group input[type="text"] {
+            width: 100%;
+            padding: 0.6rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+
+        .filter-group button {
+            padding: 0.6rem 1rem;
+            background: var(--primary-green);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: background 0.2s ease;
+        }
+
+        .filter-group button:hover {
+            background: #1e8a5c;
+        }
+
+        /* ============= 需求列表 ============= */
+        .request-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .request-item {
+            background: white;
+            border-radius: 12px;
+            padding: 1.2rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 80px;
+            position: relative;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .request-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+
+        .request-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .request-name {
+            font-weight: bold;
+            font-size: 1rem;
+            color: var(--text-main);
+        }
+
+        .request-detail {
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        .request-time {
+            font-size: 0.85rem;
+            color: var(--text-main);
+        }
+
+        .urgent-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            padding: 0.3rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: white;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .urgent-red { background: var(--danger-red); }
+        .urgent-yellow { background: var(--warning-yellow); }
+        .urgent-green { background: var(--success-green); }
+
+        .accept-btn {
+            padding: 0.5rem 1rem;
+            background: var(--primary-green);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.2s ease;
+        }
+
+        .accept-btn:hover {
+            background: #1e8a5c;
+        }
+
+        /* ============= 批量操作按钮 ============= */
+        .batch-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .batch-actions button {
+            padding: 0.6rem 1.2rem;
+            background: var(--primary-green);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        .batch-actions button:hover {
+            background: #1e8a5c;
+        }
+
+        /* ============= 详情弹窗 ============= */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 500px;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .modal-title {
+            font-size: 1.3rem;
+            color: var(--primary-green);
+        }
+
+        .close-btn {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-main);
+        }
+
+        .modal-body {
+            margin-bottom: 1rem;
+        }
+
+        .modal-label {
+            font-weight: bold;
+            margin-bottom: 0.4rem;
+            display: inline-block;
+            width: 100px;
+        }
+
+        .modal-value {
+            margin-left: 0;
+            word-break: break-word;
+        }
+
+        /* ============= 响应式调整 ============= */
+        @media (max-width: 768px) {
+            /* 移动端调整返回按钮位置 */
+            .back-btn {
+                position: relative;
+                left: unset;
+                top: unset;
+                transform: unset;
+                width: 100%;
+                margin-bottom: 0.8rem;
+            }
+
+            .title-header {
+                margin-bottom: 1rem;
+            }
+
+            .filter-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-group {
+                min-width: auto;
+                width: 100%;
+            }
+
+            .request-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.8rem;
+            }
+
+            .request-info {
+                flex-direction: column;
+                gap: 0.4rem;
+            }
+
+            .request-name {
+                font-size: 1rem;
+            }
+
+            .request-detail {
+                font-size: 0.9rem;
+            }
+
+            .request-time {
+                font-size: 0.8rem;
+            }
+
+            .urgent-badge {
+                top: 0.8rem;
+                right: 0.8rem;
+            }
+
+            .batch-actions {
+                flex-direction: column;
+                gap: 0.8rem;
+            }
+
+            .batch-actions button {
+                width: 100%;
+            }
+
+            .modal-content {
+                width: 95%;
+                padding: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ========== 标题+返回按钮容器 ========== -->
+        <div class="title-header">
+            <button class="back-btn" onclick="goBack()">← 返回首页</button>
+            <h1 class="page-title">需求大厅 · 志愿者端</h1>
+        </div>
+
+        <!-- 筛选栏 -->
+        <div class="filter-bar">
+            <div class="filter-group">
+                <label for="region">区域</label>
+                <select id="region">
+                    <option value="">全部区域</option>
+                    <option value="beijing">北京市</option>
+                    <option value="shanghai">上海市</option>
+                    <option value="guangzhou">广州市</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="service-type">服务类型</label>
+                <select id="service-type">
+                    <option value="">全部类型</option>
+                    <option value="phone">手机教学</option>
+                    <option value="life">生活服务</option>
+                    <option value="repair">家电维修</option>
+                    <option value="health">健康陪伴</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="urgency">紧急程度</label>
+                <select id="urgency">
+                    <option value="">全部</option>
+                    <option value="red">紧急（红）</option>
+                    <option value="yellow">较急（黄）</option>
+                    <option value="green">一般（绿）</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="publish-time">发布时间</label>
+                <select id="publish-time">
+                    <option value="">不限</option>
+                    <option value="today">今天</option>
+                    <option value="week">本周</option>
+                    <option value="month">本月</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="keyword">关键词搜索</label>
+                <input type="text" id="keyword" placeholder="输入老人姓名或需求内容..." />
+            </div>
+            <div class="filter-group">
+                <button onclick="filterRequests()">筛选</button>
+            </div>
+        </div>
+
+        <!-- 批量操作 -->
+        <div class="batch-actions">
+            <button onclick="alert('已经筛选附近需求成功')">一键筛选附近需求</button>
+            <button onclick="alert('导出中...')">导出需求列表</button>
+        </div>
+
+        <!-- 需求列表 -->
+        <div class="request-list" id="requestList">
+            <!-- 示例数据 -->
+            <div class="request-item" onclick="showDetail(1)">
+                <div class="request-info">
+                    <div class="request-name">张**（78岁）</div>
+                    <div class="request-detail">手机教学：不会用视频通话</div>
+                    <div class="request-detail">XX区XX街道XX小区</div>
+                    <div class="request-time">发布于：2026-03-07 14:30</div>
+                </div>
+                <div class="urgent-badge urgent-red">紧急</div>
+                <button class="accept-btn">接单</button>
+            </div>
+
+            <div class="request-item" onclick="showDetail(2)">
+                <div class="request-info">
+                    <div class="request-name">李**（82岁）</div>
+                    <div class="request-detail">生活服务：需要代购药品</div>
+                    <div class="request-detail">XX区XX路XX社区</div>
+                    <div class="request-time">发布于：2026-03-07 10:15</div>
+                </div>
+                <div class="urgent-badge urgent-yellow">较急</div>
+                <button class="accept-btn">接单</button>
+            </div>
+
+            <div class="request-item" onclick="showDetail(3)">
+                <div class="request-info">
+                    <div class="request-name">王**（75岁）</div>
+                    <div class="request-detail">健康陪伴：希望有人陪聊天</div>
+                    <div class="request-detail">XX区XX公寓</div>
+                    <div class="request-time">发布于：2026-03-07 16:20</div>
+                </div>
+                <div class="urgent-badge urgent-green">一般</div>
+                <button class="accept-btn">接单</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 详情弹窗 -->
+    <div class="modal" id="detailModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">需求详情</div>
+                <span class="close-btn" onclick="closeModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="modal-row">
+                    <span class="modal-label">老人姓名：</span>
+                    <span class="modal-value" id="modal-name">张**</span>
+                </div>
+                <div class="modal-row">
+                    <span class="modal-label">具体需求：</span>
+                    <span class="modal-value" id="modal-demand">不会使用微信视频通话，子女在外地，希望志愿者教他如何与家人视频。</span>
+                </div>
+                <div class="modal-row">
+                    <span class="modal-label">方言习惯：</span>
+                    <span class="modal-value" id="modal-dialect">北京话，语速较慢，喜欢称呼“您”</span>
+                </div>
+                <div class="modal-row">
+                    <span class="modal-label">联系人电话：</span>
+                    <span class="modal-value" id="modal-phone">138****1234</span>
+                </div>
+                <div class="modal-row">
+                    <span class="modal-label">特殊备注：</span>
+                    <span class="modal-value" id="modal-note">老人有轻度听力障碍，建议面对面沟通，避免长时间通话。</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // ========== 返回首页函数 ==========
+        function goBack() {
+            window.location.href = 'volunteer1.html';
+        }
+
+        // 显示详情弹窗
+        function showDetail(id) {
+            const modal = document.getElementById("detailModal");
+            modal.style.display = "flex";
+
+            // 根据ID模拟数据填充（实际项目中应从后端获取）
+            if (id === 1) {
+                document.getElementById("modal-name").textContent = "张**";
+                document.getElementById("modal-demand").textContent = "不会使用微信视频通话，子女在外地，希望志愿者教他如何与家人视频。";
+                document.getElementById("modal-dialect").textContent = "北京话，语速较慢，喜欢称呼“您”";
+                document.getElementById("modal-phone").textContent = "138****1234";
+                document.getElementById("modal-note").textContent = "老人有轻度听力障碍，建议面对面沟通，避免长时间通话。";
+            } else if (id === 2) {
+                document.getElementById("modal-name").textContent = "李**";
+                document.getElementById("modal-demand").textContent = "需要代购降压药，药店在小区门口，需带身份证和医保卡。";
+                document.getElementById("modal-dialect").textContent = "普通话，偶尔夹杂天津口音";
+                document.getElementById("modal-phone").textContent = "139****5678";
+                document.getElementById("modal-note").textContent = "请务必核对药品名称，老人记性差，容易混淆。";
+            } else if (id === 3) {
+                document.getElementById("modal-name").textContent = "王**";
+                document.getElementById("modal-demand").textContent = "希望每周有一天能有人陪聊天，聊家常或听戏曲。";
+                document.getElementById("modal-dialect").textContent = "山东话，语速快，爱开玩笑";
+                document.getElementById("modal-phone").textContent = "136****9876";
+                document.getElementById("modal-note").textContent = "老人喜欢京剧《空城计》，可以准备一段播放。";
+            }
+        }
+
+        // 关闭弹窗
+        function closeModal() {
+            document.getElementById("detailModal").style.display = "none";
+        }
+
+        // 模拟筛选逻辑
+        function filterRequests() {
+            alert("筛选条件已应用：区域=" + document.getElementById("region").value +
+                  ", 类型=" + document.getElementById("service-type").value +
+                  ", 紧急=" + document.getElementById("urgency").value +
+                  ", 时间=" + document.getElementById("publish-time").value +
+                  ", 关键词=" + document.getElementById("keyword").value);
+            // 实际项目中应通过 AJAX 请求刷新列表
+        }
+
+        // 点击遮罩层关闭弹窗
+        window.onclick = function(event) {
+            const modal = document.getElementById("detailModal");
+            if (event.target === modal) {
+                modal.style.display = "none";
+            }
+        };
+    </script>
+</body>
+</html>

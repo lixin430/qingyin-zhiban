@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>管理员登录 · 智伴晚晴</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    }
+
+
+    .back-btn {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #fff;
+      color: #87CEEB;
+      border: 2px solid #87CEEB;
+      font-size: 24px;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 998;
+      box-shadow: 0 3px 8px rgba(135, 206, 235, 0.2);
+      transition: all 0.3s ease;
+    }
+    .back-btn:hover {
+      background: #87CEEB;
+      color: #fff;
+      transform: scale(1.05);
+    }
+
+   
+    body {
+      background: #f5f7fa;
+      color: #333;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px 15px;
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-top: calc(20px + env(safe-area-inset-top));
+      position: relative;
+    }
+
+    /* 登录容器：双端适配 */
+    .login-container {
+      max-width: 500px;
+      width: 100%;
+      background: white;
+      border-radius: 20px; /* 加大圆角，手机端更友好 */
+      box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+      overflow: hidden;
+      margin-top: 20px; /* 避开返回按钮 */
+    }
+
+    /* 头部：紫色替换为淡蓝色（参考搜索结果#87CEEB/天蓝色） */
+    .header {
+      background: linear-gradient(90deg, #ADD8E6, #87CEEB); /* 淡蓝色渐变，贴合统一风格 */
+      color: #1E90FF; /* 深蓝色文字，高对比度 */
+      text-align: center;
+      padding: 32px 20px;
+    }
+    .header h1 {
+      font-size: 28px;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    /* 表单区：按文档要求间距≥20px */
+    .form-section {
+      padding: 36px 30px;
+    }
+
+    /* 提示框：颜色同步淡蓝色系 */
+    .tip {
+      background: #f0f8ff; /* 浅蓝底色 */
+      border-left: 4px solid #87CEEB; /* 淡蓝色边框 */
+      padding: 12px 16px;
+      margin-bottom: 28px;
+      font-size: 16px; /* 加大字体，符合文档≥16px要求 */
+      color: #1E90FF; /* 深蓝色文字，易读 */
+      border-radius: 0 8px 8px 0;
+      line-height: 1.6;
+    }
+
+    .form-group {
+      margin-bottom: 26px; /* 大于文档要求的20px，更舒适 */
+    }
+
+    /* 标签：字体≥16px，颜色同步 */
+    label {
+      display: block;
+      font-size: 18px; /* 大于文档要求，适配管理员操作 */
+      font-weight: bold;
+      margin-bottom: 10px;
+      color: #1E90FF;
+    }
+    label.required::after {
+      content: " *";
+      color: #e91e63; /* 保留红色必填标识，高对比度 */
+    }
+
+    /* 输入框：按文档要求优化触控和字体 */
+    input {
+      width: 100%;
+      padding: 16px 16px; /* 加大内边距，触控区域≥50px */
+      font-size: 18px; /* 字体≥16px，清晰易读 */
+      border: 2px solid #e0e6e3;
+      border-radius: 10px; /* 加大圆角，防误触 */
+      outline: none;
+      background: #fdfdfd;
+    }
+    input::placeholder {
+      color: #b0b9b5;
+      font-size: 16px;
+    }
+    /* 输入框聚焦：淡蓝色系，与整体风格统一 */
+    input:focus {
+      border-color: #87CEEB;
+      box-shadow: 0 0 0 4px rgba(135, 206, 235, 0.2);
+    }
+
+    /* 验证码输入行（与志愿者端逻辑一致） */
+    .captcha-row {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+    }
+    .captcha-input {
+      flex: 7;
+    }
+    .get-captcha-btn {
+      flex: 3;
+      padding: 16px 10px;
+      font-size: 16px;
+      font-weight: bold;
+      background: #87CEEB;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+    }
+    .get-captcha-btn:disabled {
+      background: #e0e6e3;
+      cursor: not-allowed;
+    }
+    .get-captcha-btn:hover:not(:disabled) {
+      background: #4682B4; /* 加深蓝色，hover反馈 */
+    }
+
+    /* 选项区：字体适配 */
+    .options {
+      display: flex;
+      justify-content: flex-end;
+      font-size: 16px; /* 字体≥16px */
+      margin-bottom: 26px;
+    }
+    .options a {
+      color: #1E90FF;
+      text-decoration: none;
+    }
+    .options a:hover {
+      text-decoration: underline;
+    }
+
+    /* 登录按钮：按文档要求≥120×40px，淡蓝色系 */
+    .btn-login {
+      width: 100%;
+      padding: 18px; /* 实际尺寸≥120×50px，超文档要求 */
+      font-size: 20px; /* 字体≥18px，清晰 */
+      font-weight: bold;
+      background: linear-gradient(90deg, #87CEEB, #4682B4); /* 淡蓝→深蓝渐变 */
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 10px rgba(135, 206, 235, 0.25);
+    }
+    .btn-login:hover {
+      background: linear-gradient(90deg, #4682B4, #1E90FF); /* 加深渐变，hover反馈 */
+    }
+    .btn-login:active {
+      transform: scale(0.98); /* 点击反馈，手机端更明显 */
+    }
+
+    /* 返回链接：字体适配 */
+    .back-link {
+      text-align: center;
+      margin-top: 22px;
+      font-size: 16px;
+    }
+    .back-link a {
+      color: #1E90FF;
+      text-decoration: none;
+    }
+    .back-link a:hover {
+      text-decoration: underline;
+    }
+
+    /* 手机端适配（≤480px） */
+    @media (max-width: 480px) {
+      .back-btn {
+        width: 55px;
+        height: 55px;
+        font-size: 22px;
+        top: 15px;
+        left: 15px;
+      }
+      .login-container {
+        margin-top: 15px;
+      }
+      .header h1 {
+        font-size: 24px;
+      }
+      .form-section {
+        padding: 28px 20px; /* 减小内边距，避免拥挤 */
+      }
+      input, .get-captcha-btn {
+        font-size: 17px;
+      }
+      .btn-login {
+        font-size: 18px;
+        padding: 16px;
+      }
+      .captcha-row {
+        gap: 8px; /* 减小间距，适配小屏 */
+      }
+    }
+
+    /* PC端适配（≥768px） */
+    @media (min-width: 768px) {
+      body {
+        align-items: center; /* PC端垂直居中 */
+      }
+      .login-container {
+        margin-top: 0;
+        max-width: 550px; /* PC端加宽容器 */
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 返回首页按钮（跳转index.html） -->
+  <button class="back-btn" onclick="goBack()" title="返回身份选择页面">←</button>
+
+  <div class="login-container">
+    <div class="header">
+      <h1>🔐 管理员登录</h1>
+    </div>
+
+    <div class="form-section">
+      <!-- 安全提示：符合文档“安全可靠”原则 -->
+      <div class="tip">
+        管理员账户具备用户审核、订单管理、内容管控等高级权限，<br>请妥善保管账号，避免泄露。
+      </div>
+
+      <!-- 管理员账号（手机号）：文档要求“手机号登录” -->
+      <div class="form-group">
+        <label class="required" for="admin-phone">管理员账号（手机号）</label>
+        <input type="tel" id="admin-phone" placeholder="请输入管理员手机号" autocomplete="tel" maxlength="11" />
+      </div>
+
+      <!-- 密码输入：文档要求“密码验证” -->
+      <div class="form-group">
+        <label class="required" for="admin-pwd">密码</label>
+        <input type="password" id="admin-pwd" placeholder="请输入密码（6-16位）" autocomplete="current-password" />
+      </div>
+
+      <!-- 验证码：与老人端/志愿者端逻辑一致，新增 -->
+      <div class="form-group">
+        <label class="required">验证码</label>
+        <div class="captcha-row">
+          <input type="text" id="admin-captcha" class="captcha-input" placeholder="请输入6位验证码" maxlength="6" inputmode="numeric" />
+          <button class="get-captcha-btn" id="get-admin-captcha" onclick="getAdminCaptcha()">获取验证码</button>
+        </div>
+      </div>
+
+      <!-- 忘记密码：文档要求“快速找回入口” -->
+      <div class="options">
+        <a onclick="alert('请联系系统超级管理员重置密码')">忘记密码？</a>
+      </div>
+
+      <!-- 登录按钮：符合文档“高对比度”要求 -->
+      <button class="btn-login" onclick="handleAdminLogin()">立即登录</button>
+
+      <!-- 返回志愿者登录：保持页面间跳转逻辑 -->
+      <div class="back-link">
+        <a href="volunteer.html">← 返回志愿者登录</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 全局变量：管理员验证码（与其他端逻辑一致）
+    let adminCaptcha = '';
+    let adminCaptchaExpire = 0;
+
+    // 1. 返回首页（与其他页面统一逻辑）
+    function goBack() {
+      window.location.href = 'index.html';
+    }
+
+    // 2. 生成6位随机验证码（复用志愿者端函数）
+    function generateCaptcha() {
+      return Math.floor(100000 + Math.random() * 900000).toString();
+    }
+
+    // 3. 60秒倒计时（适配管理员端按钮样式）
+    function startCountdown(btn) {
+      let count = 60;
+      btn.disabled = true;
+      btn.textContent = `${count}秒后重新获取`;
+      
+      const timer = setInterval(() => {
+        count--;
+        btn.textContent = `${count}秒后重新获取`;
+        if (count <= 0) {
+          clearInterval(timer);
+          btn.disabled = false;
+          btn.textContent = '获取验证码';
+        }
+      }, 1000);
+    }
+
+    // 4. 获取管理员验证码（与其他端一致的短信提示）
+    function getAdminCaptcha() {
+      const phone = document.getElementById('admin-phone').value;
+      const btn = document.getElementById('get-admin-captcha');
+
+      // 手机号验证
+      if (!phone) {
+        alert('请先输入管理员手机号');
+        return;
+      }
+      if (!/^1[3-9]\d{9}$/.test(phone)) {
+        alert('请输入正确的11位手机号');
+        return;
+      }
+
+      // 生成验证码+设置5分钟有效期
+      adminCaptcha = generateCaptcha();
+      adminCaptchaExpire = Date.now() + 5 * 60 * 1000;
+
+      // 短信提示（与其他端统一格式）
+      const smsTip = `【智伴晚晴】验证码：${adminCaptcha}（有效期5分钟）。您正在使用管理员登录功能，验证码提供他人可能导致账号被盗，请勿转发或泄漏。`;
+      alert(`✅ 短信已发送：\n${smsTip}`);
+
+      // 启动倒计时
+      startCountdown(btn);
+    }
+
+    // 5. 管理员登录逻辑（新增验证码验证）
+    function handleAdminLogin() {
+      const phone = document.getElementById('admin-phone').value;
+      const password = document.getElementById('admin-pwd').value;
+      const captcha = document.getElementById('admin-captcha').value;
+
+      // 空值验证
+      if (!phone || !password || !captcha) {
+        alert('请填写完整登录信息');
+        return;
+      }
+
+      // 手机号格式验证
+      if (!/^1[3-9]\d{9}$/.test(phone)) {
+        alert('请输入正确的11位手机号');
+        return;
+      }
+
+      // 密码长度验证
+      if (password.length < 6 || password.length > 16) {
+        alert('密码长度应为6-16位');
+        return;
+      }
+
+      // 验证码验证（与其他端一致）
+      if (captcha.length !== 6 || !/^\d{6}$/.test(captcha)) {
+        alert('验证码应为6位数字');
+        return;
+      }
+      if (!adminCaptcha) {
+        alert('请先获取验证码');
+        return;
+      }
+      if (Date.now() > adminCaptchaExpire) {
+        alert('验证码已过期（有效期5分钟），请重新获取');
+        return;
+      }
+      if (captcha !== adminCaptcha) {
+        alert('验证码输入错误，请重新输入');
+        return;
+      }
+
+      // 模拟登录成功
+      window.location.href = 'admin1.html';
+    }
+
+    // 6. 页面加载后聚焦手机号输入框
+    window.onload = function() {
+      document.getElementById('admin-phone').focus();
+    };
+  </script>
+</body>
+</html>

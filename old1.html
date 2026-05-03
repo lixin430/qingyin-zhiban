@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>智伴晚晴 · 青年助老驿站</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    }
+
+    body {
+      background: #f9f9f9;
+      color: #333;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* AI舷窗悬浮按钮 */
+    .ai-float-btn {
+      position: fixed;
+      bottom: 300px;
+      right: 30px;
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: #29b67d;
+      color: #fff;
+      border: none;
+      font-size: 30px;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9998;
+      box-shadow: 0 4px 15px rgba(41, 182, 125, 0.3);
+      transition: all 0.3s ease;
+    }
+    .ai-float-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 20px rgba(41, 182, 125, 0.4);
+    }
+
+    /* AI助手侧边面板样式 */
+    .ai-assistant {
+      position: fixed;
+      top: 50%;
+      right: -320px;
+      transform: translateY(-50%);
+      width: 300px;
+      background: #fff;
+      border-radius: 16px 0 0 16px;
+      box-shadow: -4px 0 20px rgba(0,0,0,0.15);
+      padding: 20px;
+      z-index: 9999;
+      transition: right 0.5s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    .ai-assistant.show {
+      right: 0;
+    }
+    .ai-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 2px solid #29b67d;
+      padding-bottom: 10px;
+    }
+    .ai-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #29b67d;
+      color: #fff;
+      font-size: 30px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .ai-title {
+      font-size: 22px;
+      font-weight: bold;
+      color: #29b67d;
+    }
+    .ai-status {
+      font-size: 18px;
+      color: #666;
+      text-align: center;
+      min-height: 24px;
+    }
+    .ai-tips {
+      font-size: 16px;
+      color: #999;
+      text-align: center;
+      line-height: 1.4;
+      margin-top: 5px;
+    }
+    .ai-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #f5f5f5;
+      border: none;
+      color: #666;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* 返回按钮样式 */
+    .back-btn {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #fff;
+      color: #29b67d;
+      border: 2px solid #29b67d;
+      font-size: 24px;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+      box-shadow: 0 3px 8px rgba(41, 182, 125, 0.2);
+      transition: all 0.3s ease;
+    }
+    .back-btn:hover {
+      background: #29b67d;
+      color: #fff;
+      transform: scale(1.05);
+    }
+    .back-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* 顶部区域 */
+    .header {
+      background: white;
+      padding: 20px 24px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      position: relative;
+      text-align: center;
+      padding-left: 80px;
+      padding-right: 80px;
+    }
+
+    .header h1 {
+      font-size: 50px;
+      font-weight: bold;
+      color: #2e7d32;
+      margin-bottom: 8px;
+    }
+
+    /* 紧急求助按钮 */
+    .emergency-btn {
+      position: absolute;
+      right: 20px;
+      top: 20px;
+      width:80px;
+      height: 80px;
+      background: #e53935;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      font-size: 24px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.2s;
+      z-index: 999;
+    }
+
+    .emergency-btn:hover {
+      transform: scale(1.05);
+    }
+    .emergency-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* 主内容区 */
+    .main {
+      flex: 1;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card-container {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      min-width: 200px;
+      min-height: 150px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    }
+
+    .card-icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+      color: #e91e63;
+    }
+    .card:nth-child(2) .card-icon {
+      color: #795548;
+    }
+    .card:nth-child(3) .card-icon {
+      color: #673ab7;
+    }
+
+    .card-title {
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    /* 底部导航栏 */
+    .footer {
+      background: white;
+      padding: 16px 20px;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 18px;
+      color: #333;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 8px;
+    }
+
+    .nav-item.active {
+      color: #2e7d32;
+    }
+
+    .gov-tip {
+      font-size: 16px;
+      color: #666;
+      text-align: center;
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    /* 适配小屏手机 */
+    @media (max-width: 480px) {
+      .back-btn {
+        width: 55px;
+        height: 55px;
+        font-size: 22px;
+        top: 15px;
+        left: 15px;
+      }
+      .emergency-btn {
+        width: 70px;
+        height: 70px;
+        font-size: 28px;
+        top: 150px;
+        right: 15px;
+      }
+      .header {
+        padding-left: 70px;
+        padding-right: 70px;
+      }
+      .header h1 {
+        font-size: 24px;
+      }
+      .ai-assistant {
+        width: 260px;
+        right: -280px;
+      }
+      .ai-title {
+        font-size: 20px;
+      }
+      .ai-status {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- AI舷窗悬浮按钮 -->
+  <button class="ai-float-btn" id="aiFloatBtn" title="点击唤醒AI助手">🤖</button>
+
+  <!-- AI助手侧边面板 -->
+  <div class="ai-assistant" id="aiAssistant">
+    <button class="ai-close" onclick="hideAIAssistant()">×</button>
+    <div class="ai-header">
+      <div class="ai-avatar">🤖</div>
+      <div class="ai-title">智伴晚晴助手</div>
+    </div>
+    <div class="ai-status" id="aiStatus">正在播放提示音...</div>
+    <!-- 新增紧急关键词提示 -->
+    <div class="ai-tips">支持说：帮忙 / 服务 / 手机 / 救命 / 急救 / 紧急<br>提示音结束后开始5秒计时</div>
+  </div>
+
+  <!-- 返回按钮 -->
+  <button class="back-btn" onclick="goBackToOld()" title="返回上一级">←</button>
+
+  <!-- 顶部：标题+紧急求助按钮 -->
+  <div class="header">
+    <h1>智伴晚晴 · 青年助老驿站</h1>
+    <button class="emergency-btn" onclick="callEmergency()">
+      🆘
+    </button>
+  </div>
+
+  <!-- 主内容区：3个核心功能卡片 -->
+  <div class="main">
+    <div class="card-container">
+      <div class="card" onclick="gotoPublish()">
+        <div class="card-icon">📢</div>
+        <div class="card-title">我要帮忙</div>
+      </div>
+      <div class="card" onclick="gotoOrders()">
+        <div class="card-icon">📋</div>
+        <div class="card-title">我的服务</div>
+      </div>
+      <div class="card" onclick="gotoTutorials()">
+        <div class="card-icon">📱</div>
+        <div class="card-title">学用手机</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部导航栏 -->
+  <div class="footer">
+    <div class="nav-item active" onclick="goToHome.call(this)">首页</div>
+    <div class="nav-item" onclick="goToVolunteers.call(this)">找志愿者</div>
+    <div class="nav-item" onclick="goToMy.call(this)">我的</div>
+    <div class="gov-tip">响应十五五规划 · AI 赋能助老</div>
+  </div>
+
+  <script>
+    // ====================== 全局状态变量 ======================
+    let aiTimeoutTimer = null;
+    let isAIActive = false;
+    let audioRecorder = null; // 存储录制器实例
+    let isPromptPlaying = false;
+    let isRecording = false; // 标记是否正在录制
+    let mediaStream = null; // 新增：存储媒体流，确保能正确释放
+
+    // 固定柔和女声参数（不依赖语音列表）
+    const voiceConfig = {
+      pitch: 1.1,
+      rate: 0.9,
+      volume: 1.0
+    };
+
+    const EMERGENCY_PHONE = '12345678901';
+
+  
+    const audioMap = {
+      prompt: 'audio/12.mp3',          // 1. 请说出你的需求
+      timeoutWarning: 'audio/13.mp3',  // 2. 5秒未检测到语音，即将关闭
+      timeoutGoodbye: 'audio/14.mp3',   // 3. 小智先退下了，祝你生活愉快
+      noSupport: 'audio/15.mp3',       // 4. 当前设备不支持语音录制，请使用最新版浏览器或APP
+      emergency: 'audio/16.mp3',        // 5. 正在为您拨打紧急电话
+      help: 'audio/17.mp3',             // 6. 已跳转
+      service: 'audio/18.mp3',          // 7. 已跳转
+      phone: 'audio/19.mp3',            // 8. 已跳转
+      notUnderstand: 'audio/20.mp3',    // 9. 我没听懂呢
+      emergencyCall: 'audio/21.mp3'     // 10. 正在为您拨打紧急电话：12345678901
+    };
+
+ 
+    function playAudio(audioKey, onEndCallback) {
+      // 停止当前所有播放的音频
+      const existingAudio = document.querySelectorAll('audio.ai-audio');
+      existingAudio.forEach(audio => {
+        audio.pause();
+        audio.remove();
+      });
+
+      const audioSrc = audioMap[audioKey];
+      if (!audioSrc) {
+        console.error('【音频播放】未找到对应的音频文件:', audioKey);
+        return;
+      }
+
+      const audio = new Audio(audioSrc);
+      audio.classList.add('ai-audio');
+      audio.volume = 1.0;
+
+      // 播放完成回调
+      if (typeof onEndCallback === 'function') {
+        audio.addEventListener('ended', onEndCallback);
+      }
+
+      // 播放MP3，失败则降级为文本语音合成
+      audio.play().catch(err => {
+        console.error('【音频播放】播放失败，降级为TTS:', err);
+        speakFallback(audioKey, onEndCallback);
+      });
+
+      isPromptPlaying = true;
+      return audio;
+    }
+
+   
+    function speakFallback(audioKey, onEndCallback) {
+      let text = '';
+      switch(audioKey) {
+        case 'prompt': text = "请说出你的需求"; break;
+        case 'timeoutWarning': text = "5秒未检测到语音，即将关闭"; break;
+        case 'timeoutGoodbye': text = "小智先退下了，祝你生活愉快"; break;
+        case 'noSupport': text = "当前设备不支持语音录制，请使用最新版浏览器或APP"; break;
+        case 'emergency': text = "正在为您拨打紧急电话"; break;
+        case 'help': text = "已跳转"; break;
+        case 'service': text = "已跳转"; break;
+        case 'phone': text = "已跳转"; break;
+        case 'notUnderstand': text = "我没听懂呢"; break;
+        case 'emergencyCall': text = `正在为您拨打紧急电话：${EMERGENCY_PHONE}`; break;
+        default: text = "语音播放失败";
+      }
+      
+      // 复用原有speak逻辑
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.pitch = voiceConfig.pitch;
+        utter.rate = voiceConfig.rate;
+        utter.volume = voiceConfig.volume;
+        utter.lang = 'zh-CN';
+
+        if (typeof onEndCallback === 'function') {
+          utter.onend = onEndCallback;
+        }
+
+        window.speechSynthesis.speak(utter);
+        isPromptPlaying = true;
+      }
+    }
+
+  
+    function uint8ToBase64(uint8Array) {
+      console.log('【Base64转换】开始转换，数据长度:', uint8Array.length);
+      let binary = '';
+      const chunkSize = 1024;
+      for (let i = 0; i < uint8Array.length; i += chunkSize) {
+        const chunk = uint8Array.subarray(i, i + chunkSize);
+        binary += String.fromCharCode.apply(null, chunk);
+      }
+      const base64 = btoa(binary);
+      console.log('【Base64转换】完成，Base64长度:', base64.length);
+      return base64;
+    }
+
+
+    async function checkMicrophonePermission() {
+      try {
+        console.log('【权限检测】开始检测麦克风权限');
+        if (navigator.permissions && navigator.permissions.query) {
+          const status = await navigator.permissions.query({ name: 'microphone' });
+          console.log('【权限检测】权限状态:', status.state);
+          if (status.state === 'denied') {
+            throw new Error('麦克风权限已被拒绝，请在系统设置中开启');
+          } else if (status.state === 'prompt') {
+            console.log('【权限检测】需要用户授权麦克风');
+          }
+        }
+        return true;
+      } catch (error) {
+        console.warn('【权限检测】检测失败:', error);
+        return true;
+      }
+    }
+
+  
+    async function captureAudio() {
+      await checkMicrophonePermission();
+      
+      const audioConstraints = {
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+          channelCount: 1,
+          sampleRate: 16000,
+          sampleSize: 16
+        }
+      };
+
+      console.log('【音频采集】开始获取媒体流');
+      const stream = await navigator.mediaDevices.getUserMedia(audioConstraints);
+      mediaStream = stream; // 保存流引用，方便后续释放
+
+      // 检测支持的音频格式
+      let mimeType = 'audio/webm;codecs=opus';
+      if (!MediaRecorder.isTypeSupported(mimeType)) {
+        mimeType = 'audio/mp4;codecs=mp4a.40.2';
+        if (!MediaRecorder.isTypeSupported(mimeType)) {
+          mimeType = 'audio/wav';
+        }
+      }
+      console.log('【音频采集】使用音频格式:', mimeType);
+
+      const mediaRecorder = new MediaRecorder(stream, { mimeType });
+      const audioChunks = [];
+
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data.size > 0) {
+          audioChunks.push(e.data);
+          console.log('【音频采集】收到音频片段，大小:', e.data.size);
+        }
+      };
+
+      // 录制开始前先标记状态
+      isRecording = true;
+      mediaRecorder.start(500);
+      console.log('【音频采集】MediaRecorder已启动');
+
+      const stop = async () => {
+        return new Promise((resolve, reject) => {
+          if (!mediaRecorder || !isRecording) {
+            reject(new Error('未在录音状态'));
+            return;
+          }
+
+          mediaRecorder.onstop = async () => {
+            try {
+              console.log('【音频采集】录制停止，开始处理数据');
+              // 及时更新状态
+              isRecording = false;
+              // 释放媒体流
+              if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+              }
+
+              if (audioChunks.length === 0) {
+                reject(new Error('未采集到任何音频数据，请靠近麦克风重试'));
+                return;
+              }
+
+              const audioBlob = new Blob(audioChunks, { type: mimeType });
+              console.log('【音频采集】录制的音频Blob大小:', audioBlob.size);
+
+              let audioContext;
+              try {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+              } catch (error) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+              }
+
+              const arrayBuffer = await audioBlob.arrayBuffer();
+              const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
+              const channelData = audioBuffer.getChannelData(0);
+              const int16Array = new Int16Array(channelData.length);
+              for (let i = 0; i < channelData.length; i++) {
+                const sample = Math.max(-1, Math.min(1, channelData[i]));
+                int16Array[i] = sample < 0 ? sample * 0x8000 : sample * 0x7fff;
+              }
+
+              const byteArray = new Uint8Array(int16Array.buffer);
+              const base64 = uint8ToBase64(byteArray);
+              resolve(base64);
+            } catch (error) {
+              console.error('【音频采集】格式转换失败:', error);
+              reject(new Error('音频格式转换失败：' + error.message));
+            }
+          };
+
+          mediaRecorder.stop();
+        });
+      };
+
+      return { stop, mediaRecorder };
+    }
+
+  
+    async function recognizeAICommand(audioBase64) {
+      try {
+        console.log('【API调用】开始调用百度语音识别接口');
+        const backendUrl = 'http://118.31.245.176:3000/api/voice/recognize';
+
+        const response = await fetch(backendUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ audioBase64: audioBase64 })
+        });
+
+        console.log('【API调用】接口返回状态码:', response.status);
+        if (!response.ok) {
+          // 读取错误响应内容，便于定位问题
+          const errorText = await response.text();
+          throw new Error(`后端接口返回错误：${response.status}，响应内容：${errorText}`);
+        }
+
+        const result = await response.json();
+        console.log('【API调用】接口返回数据:', result);
+        
+        if (result.code === 0) {
+          console.log('【API调用】识别成功，结果:', result.result);
+          return result.result;
+        } else {
+          throw new Error(`识别失败：${result.msg || '未知错误'}`);
+        }
+      } catch (error) {
+        console.error('【API调用】失败:', error);
+        throw error;
+      }
+    }
+
+    
+    function showAIAssistant() {
+      // 防重复点击
+      if (isAIActive) {
+        console.log('【AI助手】已激活，忽略重复点击');
+        return;
+      }
+      
+      const aiPanel = document.getElementById('aiAssistant');
+      const aiStatus = document.getElementById('aiStatus');
+      
+      aiPanel.classList.add('show');
+      aiStatus.textContent = "正在播放提示音...";
+      isAIActive = true;
+      isPromptPlaying = true;
+      
+      // 替换为播放12.mp3
+      playAudio('prompt', async function() {
+        if (!isAIActive) return;
+        
+        isPromptPlaying = false;
+        aiStatus.textContent = "正在等待您说话...";
+        
+        clearTimeout(aiTimeoutTimer);
+        // 替换为播放13.mp3
+        aiTimeoutTimer = setTimeout(() => {
+          playAudio('timeoutWarning');
+          hideAIAssistant(true);
+        }, 10000);
+
+        await startAIAudioRecognition();
+      });
+    }
+
+    function hideAIAssistant(isTimeout = false) {
+      console.log('【AI助手】关闭面板，超时:', isTimeout);
+      const aiPanel = document.getElementById('aiAssistant');
+      aiPanel.classList.remove('show');
+      isAIActive = false;
+      isPromptPlaying = false;
+      isRecording = false;
+      
+      clearTimeout(aiTimeoutTimer);
+      window.speechSynthesis.cancel();
+      
+      // 停止所有MP3播放
+      const existingAudio = document.querySelectorAll('audio.ai-audio');
+      existingAudio.forEach(audio => {
+        audio.pause();
+        audio.remove();
+      });
+      
+      // 停止录制并释放资源
+      if (audioRecorder && audioRecorder.mediaRecorder) {
+        try {
+          audioRecorder.mediaRecorder.stop();
+        } catch (e) {}
+      }
+      // 释放媒体流
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(track => track.stop());
+        mediaStream = null;
+      }
+      audioRecorder = null;
+      
+      // 替换为播放14.mp3
+      if (isTimeout) {
+        playAudio('timeoutGoodbye');
+      }
+    }
+
+    async function startAIAudioRecognition() {
+      // 防重复执行
+      if (isRecording) {
+        console.log('【音频识别】已在录制中，忽略重复执行');
+        return;
+      }
+      
+      if (!isAIActive || !navigator.mediaDevices || !MediaRecorder) {
+        // 替换为播放15.mp3
+        playAudio('noSupport', function() {
+          hideAIAssistant();
+        });
+        return;
+      }
+
+      try {
+        console.log('【音频识别】开始采集音频');
+        const { stop, mediaRecorder } = await captureAudio();
+        audioRecorder = { stop, mediaRecorder };
+
+        setTimeout(async () => {
+          if (!isAIActive || !isRecording) {
+            console.log('【音频识别】AI未激活或未录制，跳过处理');
+            return;
+          }
+          
+          try {
+            console.log('【音频识别】停止录制并转换音频');
+            const audioBase64 = await stop();
+            console.log('【音频识别】开始调用识别接口');
+            
+            const text = await recognizeAICommand(audioBase64);
+            
+            if (!isAIActive) return;
+            
+            clearTimeout(aiTimeoutTimer);
+            
+            const aiStatus = document.getElementById('aiStatus');
+            aiStatus.textContent = `识别到：${text}`;
+            
+            if (text.includes("救命") || text.includes("急救") || text.includes("紧急")) {
+              // 替换为播放16.mp3
+              playAudio('emergency', function() {
+                callEmergency();
+                hideAIAssistant();
+              });
+              return;
+            }
+            
+            if (text.includes("帮忙")) {
+              // 替换为播放17.mp3
+              playAudio('help', function() {
+                setTimeout(() => gotoPublish(), 500);
+                hideAIAssistant();
+              });
+            } else if (text.includes("服务")) {
+              // 替换为播放18.mp3
+              playAudio('service', function() {
+                setTimeout(() => gotoOrders(), 500);
+                hideAIAssistant();
+              });
+            } else if (text.includes("手机")) {
+              // 替换为播放19.mp3
+              playAudio('phone', function() {
+                setTimeout(() => gotoTutorials(), 500);
+                hideAIAssistant();
+              });
+            } else {
+              // 替换为播放20.mp3
+              playAudio('notUnderstand', function() {
+                aiStatus.textContent = "正在等待您说话...";
+                aiTimeoutTimer = setTimeout(() => {
+                  playAudio('timeoutWarning');
+                  hideAIAssistant(true);
+                }, 5000);
+                // 重新开始识别（增加防重复）
+                setTimeout(() => startAIAudioRecognition(), 1000);
+              });
+            }
+          } catch (error) {
+            console.error("【音频识别】处理失败：", error);
+            if (isAIActive) {
+              playAudio('notUnderstand');
+              aiTimeoutTimer = setTimeout(() => {
+                playAudio('timeoutWarning');
+                hideAIAssistant(true);
+              }, 5000);
+            }
+          }
+        }, 3000);
+      } catch (error) {
+        console.error("【音频识别】启动采集失败：", error);
+        let errorMsg = error.message || "无法访问麦克风";
+        if (errorMsg.includes("denied")) {
+          errorMsg = "麦克风权限被拒绝，请在设置中开启";
+        }
+        // 更新状态提示
+        const aiStatus = document.getElementById('aiStatus');
+        aiStatus.textContent = `错误：${errorMsg}`;
+        playAudio('noSupport', function() {
+          hideAIAssistant();
+        });
+      }
+    }
+
+   
+    function callEmergency() {
+      // 替换为播放21.mp3
+      playAudio('emergencyCall');
+      
+      if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+        window.location.href = `tel:${EMERGENCY_PHONE}`;
+      } else {
+        alert(`📞 正在拨打社区紧急电话：${EMERGENCY_PHONE}\n（手机端将直接跳转到拨号界面）`);
+      }
+    }
+
+   
+    function goBackToOld() {
+      window.location.href = 'old.html';
+    }
+
+    function gotoPublish() {
+      window.location.href = 'old2.html';
+    }
+
+    function gotoOrders() {
+      window.location.href = 'old3.html';
+    }
+
+    function gotoTutorials() {
+      window.location.href = 'old4.html';
+    }
+
+    function goToHome() {
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      this.classList.add('active');
+    }
+
+    function goToVolunteers() {
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      this.classList.add('active');
+      window.location.href = 'old2.html';
+    }
+
+    function goToMy() {
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      this.classList.add('active');
+      alert('👉 正在跳转至【我的】页面...');
+    }
+
+    // ====================== 页面初始化 ======================
+    window.onload = function() {
+      console.log('✅ 老人端首页加载完成');
+      document.getElementById('aiFloatBtn').addEventListener('click', showAIAssistant);
+      
+      // 新增：监听页面关闭/刷新，释放资源
+      window.addEventListener('beforeunload', () => {
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(track => track.stop());
+        }
+        window.speechSynthesis.cancel();
+      });
+    };
+  </script>
+</body>
+</html>

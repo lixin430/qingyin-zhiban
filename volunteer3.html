@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>服务管理页 - 志愿者端</title>
+    <style>
+        /* ============= 全局样式 ============= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-green: #29b67d; /* 青绿色 */
+            --danger-red: #e53935;
+            --warning-yellow: #ff9800;
+            --success-green: #4caf50;
+            --text-main: #333;
+            --bg-light: #f8f9fa;
+            --border-color: #ddd;
+            --shadow: 0 2px 8px rgba(0,0,0,0.1);
+            --font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 1rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        /* ========== 新增：标题+返回按钮容器 ========== */
+        .title-header {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        /* ========== 返回按钮样式 ========== */
+        .back-btn {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 0.6rem 1.2rem;
+            background: var(--primary-green);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: background 0.2s ease;
+            min-width: 100px;
+        }
+        .back-btn:hover {
+            background: #1e8a5c;
+        }
+
+        /* ============= 页面标题 ============= */
+        .page-title {
+            font-size: 1.8rem;
+            text-align: center;
+            color: var(--primary-green);
+            margin: 0;
+            padding: 0.5rem 0;
+        }
+
+        /* ============= 布局：左右两栏 ============= */
+        .layout {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .sidebar {
+            flex: 1;
+            min-width: 120px;
+            order: 1;
+        }
+
+        .main-content {
+            flex: 3;
+            min-width: 300px;
+            order: 2;
+        }
+
+        /* ============= 状态切换标签（竖直排列）============= */
+        .status-tabs {
+            display: flex;
+            flex-direction: column; /* 改为竖直排列 */
+            gap: 0.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .status-tab {
+            padding: 0.8rem 1.2rem;
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            font-size: 0.95rem;
+            color: var(--text-main);
+            text-align: center; /* 文字居中 */
+        }
+
+        .status-tab.active {
+            background: var(--primary-green);
+            color: white;
+            border-color: var(--primary-green);
+        }
+
+        .status-tab:hover:not(.active) {
+            background: #e8f5e8;
+        }
+
+        /* ============= 服务列表项 ============= */
+        .service-item {
+            background: white;
+            border-radius: 12px;
+            padding: 1.2rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 1rem;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .service-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+
+        .service-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.8rem;
+        }
+
+        .service-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--text-main);
+        }
+
+        .service-time {
+            font-size: 0.85rem;
+            color: var(--text-main);
+        }
+
+        .service-info {
+            margin-bottom: 0.8rem;
+            font-size: 0.95rem;
+            color: var(--text-main);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            min-width: 100px;
+            height: 35px;
+        }
+
+        .btn-primary {
+            background: var(--primary-green);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1e8a5c;
+        }
+
+        .btn-secondary {
+            background: var(--border-color);
+            color: var(--text-main);
+        }
+
+        .btn-secondary:hover {
+            background: #ccc;
+        }
+
+        .btn-danger {
+            background: var(--danger-red);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c62828;
+        }
+
+        .btn-warning {
+            background: var(--warning-yellow);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #e6af00;
+        }
+
+        /* ============= 进度条 ============= */
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #eee;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary-green);
+            width: 60%; /* 示例：60% 进度 */
+            transition: width 0.3s ease;
+        }
+
+        /* ============= 日志区域 ============= */
+        .log-section {
+            margin-top: 1.5rem;
+            padding: 1.2rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .log-title {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            color: var(--primary-green);
+        }
+
+        .log-content {
+            font-size: 0.95rem;
+            color: var(--text-main);
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .log-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .log-btn {
+            padding: 0.6rem 1.2rem;
+            background: var(--primary-green);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        .log-btn:hover {
+            background: #1e8a5c;
+        }
+
+        /* ============= 响应式调整 ============= */
+        @media (max-width: 768px) {
+            /* 移动端调整返回按钮位置 */
+            .back-btn {
+                position: relative;
+                left: unset;
+                top: unset;
+                transform: unset;
+                width: 100%;
+                margin-bottom: 0.8rem;
+            }
+
+            .title-header {
+                margin-bottom: 1rem;
+            }
+
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                order: 1;
+                margin-bottom: 1rem;
+            }
+
+            .main-content {
+                order: 2;
+            }
+
+            .status-tabs {
+                flex-direction: column;
+            }
+
+            .status-tab {
+                width: 100%;
+                text-align: center;
+            }
+
+            .service-item {
+                padding: 1rem;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                gap: 0.6rem;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ========== 标题+返回按钮容器 ========== -->
+        <div class="title-header">
+            <button class="back-btn" onclick="goBack()">← 返回首页</button>
+            <h1 class="page-title">服务管理页 · 志愿者端</h1>
+        </div>
+
+        <!-- 布局：左侧状态切换 + 右侧内容 -->
+        <div class="layout">
+            <!-- 左侧：状态切换（竖直排列） -->
+            <div class="sidebar">
+                <div class="status-tabs">
+                    <div class="status-tab active" onclick="switchTab('pending')">待接单</div>
+                    <div class="status-tab" onclick="switchTab('accepted')">已接单</div>
+                    <div class="status-tab" onclick="switchTab('in-progress')">服务中</div>
+                    <div class="status-tab" onclick="switchTab('completed')">已完成</div>
+                    <div class="status-tab" onclick="switchTab('cancelled')">已取消</div>
+                </div>
+            </div>
+
+            <!-- 右侧：服务列表与日志 -->
+            <div class="main-content">
+                <!-- 服务列表区域 -->
+                <div id="serviceList">
+                    <!-- 待接单示例 -->
+                    <div class="service-item" style="display: block;">
+                        <div class="service-header">
+                            <div class="service-title">教老人使用微信视频通话</div>
+                            <div class="service-time">发布于：2026-03-07 14:30</div>
+                        </div>
+                        <div class="service-info">
+                            <strong>老人姓名：</strong>张**（78岁）<br>
+                            <strong>地址：</strong>XX区XX街道XX小区<br>
+                            <strong>需求描述：</strong>不会用视频通话，希望子女能联系上。
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary" onclick="acceptRequest(1)">接单</button>
+                            <button class="btn btn-danger" onclick="rejectRequest(1)">拒绝</button>
+                        </div>
+                    </div>
+
+                    <!-- 已接单示例 -->
+                    <div class="service-item" style="display: none;">
+                        <div class="service-header">
+                            <div class="service-title">代购降压药</div>
+                            <div class="service-time">接单时间：2026-03-07 15:10</div>
+                        </div>
+                        <div class="service-info">
+                            <strong>服务时间：</strong>2026-03-07 16:00 - 16:30<br>
+                            <strong>地址：</strong>XX区XX路XX社区药店
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary" onclick="navigateTo(2)">导航前往</button>
+                            <button class="btn btn-warning" onclick="contactElder(2)">联系老人</button>
+                        </div>
+                    </div>
+
+                    <!-- 服务中示例 -->
+                    <div class="service-item" style="display: none;">
+                        <div class="service-header">
+                            <div class="service-title">健康陪伴聊天</div>
+                            <div class="service-time">开始时间：2026-03-07 16:05</div>
+                        </div>
+                        <div class="service-info">
+                            <strong>当前进度：</strong>已进行 30 分钟<br>
+                            <strong>老人反馈：</strong>聊得很开心，想听《空城计》
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill"></div>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary" onclick="checkIn(3)">实时打卡</button>
+                            <button class="btn btn-secondary" onclick="reportProgress(3)">填写进度</button>
+                            <button class="btn btn-warning" onclick="feedback(3)">问题反馈</button>
+                        </div>
+                    </div>
+
+                    <!-- 已完成示例 -->
+                    <div class="service-item" style="display: none;">
+                        <div class="service-header">
+                            <div class="service-title">手机教学：微信视频通话</div>
+                            <div class="service-time">完成时间：2026-03-07 17:20</div>
+                        </div>
+                        <div class="service-info">
+                            <strong>服务时长：</strong>1小时 50分钟<br>
+                            <strong>老人评价：</strong>非常耐心，讲得很清楚，下次还找你！
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary" onclick="submitReview(4)">提交评价</button>
+                            <button class="btn btn-secondary" onclick="confirmHours(4)">确认时长</button>
+                            <button class="btn btn-warning" onclick="uploadTutorial(4)">上传教程</button>
+                        </div>
+                    </div>
+
+                    <!-- 已取消示例 -->
+                    <div class="service-item" style="display: none;">
+                        <div class="service-header">
+                            <div class="service-title">家电维修：冰箱不制冷</div>
+                            <div class="service-time">取消时间：2026-03-07 14:50</div>
+                        </div>
+                        <div class="service-info">
+                            <strong>取消原因：</strong>老人已联系专业维修人员处理
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 服务日志区域 -->
+                <div class="log-section">
+                    <div class="log-title">服务日志</div>
+                    <div class="log-content">
+                        <p><strong>2026-03-07 16:05</strong>：开始服务“健康陪伴聊天”，定位已记录。</p>
+                        <p><strong>2026-03-07 16:20</strong>：老人表示喜欢听京剧，建议下次播放《空城计》。</p>
+                        <p><strong>2026-03-07 17:20</strong>：服务结束，已提交服务总结。</p>
+                    </div>
+                    <div class="log-actions">
+                        <button class="log-btn" onclick="generateSummary()">一键生成服务总结</button>
+                        <button class="log-btn" onclick="exportLog()">导出日志</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // ========== 新增：返回首页函数 ==========
+        function goBack() {
+            window.location.href = 'volunteer1.html';
+        }
+
+        // 切换状态标签
+        function switchTab(tabId) {
+            const tabs = document.querySelectorAll('.status-tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+
+            const targetTab = document.querySelector(`.status-tab[onclick="switchTab('${tabId}')"]`);
+            targetTab.classList.add('active');
+
+            // 显示对应的服务项
+            const items = document.querySelectorAll('#serviceList .service-item');
+            items.forEach(item => item.style.display = 'none');
+
+            // 根据 tabId 显示对应内容
+            if (tabId === 'pending') {
+                document.querySelector('#serviceList .service-item:nth-child(1)').style.display = 'block';
+            } else if (tabId === 'accepted') {
+                document.querySelector('#serviceList .service-item:nth-child(2)').style.display = 'block';
+            } else if (tabId === 'in-progress') {
+                document.querySelector('#serviceList .service-item:nth-child(3)').style.display = 'block';
+            } else if (tabId === 'completed') {
+                document.querySelector('#serviceList .service-item:nth-child(4)').style.display = 'block';
+            } else if (tabId === 'cancelled') {
+                document.querySelector('#serviceList .service-item:nth-child(5)').style.display = 'block';
+            }
+        }
+
+        // 模拟操作函数
+        function acceptRequest(id) {
+            alert(`已接单：服务ID ${id}`);
+        }
+
+        function rejectRequest(id) {
+            alert(`已拒绝：服务ID ${id}`);
+        }
+
+        function navigateTo(id) {
+            alert(`正在导航至服务地点：服务ID ${id}`);
+        }
+
+        function contactElder(id) {
+            alert(`正在拨打老人电话：服务ID ${id}`);
+        }
+
+        function checkIn(id) {
+            alert(`已打卡：服务ID ${id}，定位和照片已上传`);
+        }
+
+        function reportProgress(id) {
+            alert(`请填写服务进度：服务ID ${id}`);
+        }
+
+        function feedback(id) {
+            alert(`请提交问题反馈：服务ID ${id}`);
+        }
+
+        function submitReview(id) {
+            alert(`评价已提交：服务ID ${id}`);
+        }
+
+        function confirmHours(id) {
+            alert(`服务时长已确认：服务ID ${id}`);
+        }
+
+        function uploadTutorial(id) {
+            alert(`请上传教学视频或图文教程：服务ID ${id}`);
+        }
+
+        function generateSummary() {
+            alert("服务总结已生成，可点击导出");
+        }
+
+        function exportLog() {
+            alert("日志已导出为 PDF 文件");
+        }
+    </script>
+</body>
+</html>

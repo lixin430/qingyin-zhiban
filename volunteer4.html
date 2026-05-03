@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>数据中心 · 志愿者/管理员双视角</title>
+    <!-- 引入 Chart.js 实现图表 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- ====== 替换：临时测试Key ====== -->
+    <script type="text/javascript" src="https://webapi.amap.com/maps?v=2.0&key=0337907fab2f13018e568a4e20c4148b"></script>
+    <!-- ====== 配置 AMapUI 自动加载 JSAPI ====== -->
+    <script>
+    window._AMapUI_Config = {
+      apiVersion: '2.0',
+      apiKey: '0337907fab2f13018e568a4e20c4148b', // 同步替换Key
+      protocol: 'https'
+    };
+    </script>
+    <script src="https://webapi.amap.com/ui/1.1/main.js" async></script>
+    <!-- 引入 jsPDF 用于生成PDF（备用） -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- 引入中文支持的字体库 -->
+    <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.5.28/dist/jspdf.plugin.autotable.min.js"></script>
+    <!-- 新增：引入html2canvas解决中文乱码核心依赖 -->
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <!-- 新增：FileSaver.js 解决移动端图片下载 -->
+    <script src="https://cdn.bootcdn.net/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <style>
+        /* ============= 全局样式 ============= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-green: #29b67d; /* 青绿色 */
+            --danger-red: #e53935;
+            --warning-yellow: #ff9800;
+            --success-green: #4caf50;
+            --text-main: #333;
+            --bg-light: #f8f9fa;
+            --border-color: #ddd;
+            --shadow: 0 2px 8px rgba(0,0,0,0.1);
+            --font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 1rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        /* ========== 新增：标题+返回按钮容器 ========== */
+        .title-header {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        /* ========== 返回按钮样式 ========== */
+        .back-btn {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 0.6rem 1.2rem;
+            background: var(--primary-green);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: background 0.2s ease;
+            min-width: 100px;
+        }
+        .back-btn:hover {
+            background: #1e8a5c;
+        }
+
+        /* ============= 页面标题 ============= */
+        .page-title {
+            font-size: 1.8rem;
+            text-align: center;
+            color: var(--primary-green);
+            margin: 0;
+            padding: 0.5rem 0;
+        }
+
+        /* ============= 视角切换按钮 ============= */
+        .view-switch {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .view-btn {
+            padding: 0.8rem 1.5rem;
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            color: var(--text-main);
+        }
+
+        .view-btn.active {
+            background: var(--primary-green);
+            color: white;
+            border-color: var(--primary-green);
+        }
+
+        .view-btn:hover:not(.active) {
+            background: #e8f5e8;
+        }
+
+        /* ============= 卡片布局 ============= */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: var(--text-main);
+        }
+
+        .card-content {
+            font-size: 0.95rem;
+            color: var(--text-main);
+        }
+
+        .data-item {
+            margin-bottom: 0.8rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .data-label {
+            font-weight: 500;
+        }
+
+        .data-value {
+            font-weight: bold;
+            color: var(--primary-green);
+        }
+
+        /* ============= 图表容器 ============= */
+        .chart-container {
+            width: 100%;
+            height: 250px;
+            margin-top: 1rem;
+        }
+
+        /* ============= 星级显示 ============= */
+        .stars {
+            display: flex;
+            gap: 0.3rem;
+            margin: 0.8rem 0;
+        }
+
+        .star {
+            color: #ccc;
+            font-size: 1.5rem;
+        }
+
+        .star.active {
+            color: gold;
+        }
+
+        /* ============= 证书下载按钮 ============= */
+        .certificate-btn {
+            padding: 0.6rem 1.2rem;
+            background: var(--primary-green);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            margin-top: 1rem;
+            display: inline-block;
+        }
+
+        .certificate-btn:hover {
+            background: #1e8a5c;
+        }
+
+        /* ============= 地图与折线图区域 ============= */
+        .map-container {
+            position: relative;
+            width: 100%;
+            height: 350px;
+            background: #f0f0f0;
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .map-loading {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f0f0f0;
+            z-index: 1;
+        }
+
+        .map-placeholder {
+            text-align: center;
+        }
+
+        /* ============= 折线图容器 ============= */
+        .line-chart-container {
+            width: 100%;
+            height: 250px;
+        }
+
+        /* ============= 异常预警标签 ============= */
+        .alert-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--danger-red);
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        /* ============= 响应式调整 ============= */
+        @media (max-width: 768px) {
+            /* 移动端调整返回按钮位置 */
+            .back-btn {
+                position: relative;
+                left: unset;
+                top: unset;
+                transform: unset;
+                width: 100%;
+                margin-bottom: 0.8rem;
+            }
+
+            .title-header {
+                margin-bottom: 1rem;
+            }
+
+            .view-switch {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .view-btn {
+                width: 100%;
+                text-align: center;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ========== 新增：证书图片预览弹窗 ========== */
+        .cert-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+            visibility: hidden;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .cert-modal.show {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .cert-modal-inner {
+            background: white;
+            width: 100%;
+            max-width: 600px;
+            border-radius: 8px;
+            overflow: hidden;
+            padding: 1rem;
+        }
+
+        .cert-img {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            pointer-events: auto; /* 允许长按保存 */
+        }
+
+        .loading-tip {
+            color: white;
+            text-align: center;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .save-cert-btn {
+            width: 100%;
+            padding: 0.8rem;
+            background: var(--primary-green);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            margin-top: 1rem;
+            cursor: pointer;
+        }
+
+        .close-cert-btn {
+            width: 100%;
+            padding: 0.8rem;
+            background: #999;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            margin-top: 0.5rem;
+            cursor: pointer;
+        }
+
+        .save-tip {
+            text-align: center;
+            margin: 1rem 0;
+            color: #666;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ========== 标题+返回按钮容器 ========== -->
+        <div class="title-header">
+            <button class="back-btn" onclick="goBack()">← 返回首页</button>
+            <h1 class="page-title">数据中心 · 志愿者/管理员双视角</h1>
+        </div>
+
+        <!-- 视角切换 -->
+        <div class="view-switch">
+            <button class="view-btn active" onclick="switchView('volunteer')">志愿者视角</button>
+            <button class="view-btn" onclick="switchView('admin')">管理员视角</button>
+        </div>
+
+        <!-- 数据卡片区域 -->
+        <div class="cards" id="dataCards">
+            <!-- 志愿者视角卡片 -->
+            <div class="card" id="volunteerCard">
+                <div class="card-header">个人服务数据</div>
+                <div class="card-content">
+                    <div class="data-item">
+                        <span class="data-label">本月服务时长：</span>
+                        <span class="data-value">12.5 小时</span>
+                    </div>
+                    <div class="data-item">
+                        <span class="data-label">累计服务时长：</span>
+                        <span class="data-value">102.3 小时</span>
+                    </div>
+                    <div class="data-item">
+                        <span class="data-label">服务次数：</span>
+                        <span class="data-value">18 次</span>
+                    </div>
+                    <div class="data-item">
+                        <span class="data-label">服务类型占比：</span>
+                        <div class="chart-container">
+                            <canvas id="serviceTypeChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="data-item">
+                        <span class="data-label">星级等级：</span>
+                        <div class="stars">
+                            <span class="star active">★</span>
+                            <span class="star active">★</span>
+                            <span class="star active">★</span>
+                            <span class="star active">★</span>
+                            <span class="star">★</span>
+                        </div>
+                    </div>
+                    <div class="data-item">
+                        <span class="data-label">电子荣誉证书：</span>
+                        <button class="certificate-btn" onclick="downloadCertificate()">下载证书</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 管理员视角卡片 -->
+            <div class="card" id="adminCard" style="display: none;">
+                <div class="card-header">平台总数据</div>
+                <div class="card-content">
+                    <div class="data-item">
+                        <span class="data-label">志愿者总数：</span>
+                        <span class="data-value">1,256 人</span>
+                    </div>
+                    <div class="data-item">
+                        <span class="data-label">订单总数：</span>
+                        <span class="data-value">3,892 单</span>
+                    </div>
+                    <div class="data-item">
+                        <span class="data-label">服务完成率：</span>
+                        <span class="data-value">92.4%</span>
+                    </div>
+                    <div class="data-item">
+                        <span class="data-label">区域分布：</span>
+                        <div class="map-container" id="chaoyangMap">
+                            <div class="map-loading">加载地图中...</div>
+                        </div>
+                    </div>
+                    <div class="data-item">
+                        <span class="data-label">趋势分析：</span>
+                        <div class="line-chart-container">
+                            <canvas id="trendChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="data-item">
+                        <span class="data-label">异常预警：</span>
+                        <div class="alert-badge">超时未接单</div>
+                        <p>共 3 单超时未接，需及时处理。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 新增：证书预览弹窗 ========== -->
+    <div class="cert-modal" id="certModal">
+        <div class="loading-tip">正在生成证书图片，请稍候...</div>
+        <div class="cert-modal-inner" id="certModalInner"></div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // ========== 新增：返回首页函数 ==========
+        function goBack() {
+            window.location.href = 'volunteer1.html';
+        }
+
+        // 切换视角
+        function switchView(view) {
+            const volunteerCard = document.getElementById('volunteerCard');
+            const adminCard = document.getElementById('adminCard');
+            const volunteerBtn = document.querySelector('.view-btn:nth-child(1)');
+            const adminBtn = document.querySelector('.view-btn:nth-child(2)');
+
+            if (view === 'volunteer') {
+                volunteerCard.style.display = 'block';
+                adminCard.style.display = 'none';
+                volunteerBtn.classList.add('active');
+                adminBtn.classList.remove('active');
+            } else {
+                volunteerCard.style.display = 'none';
+                adminCard.style.display = 'block';
+                volunteerBtn.classList.remove('active');
+                adminBtn.classList.add('active');
+                // 修复：切换到管理员视角时初始化地图，先检查 AMap
+                if (!window.chaoyangMapLoaded) {
+                    if (typeof AMap !== 'undefined') {
+                        initChaoyangMap();
+                        window.chaoyangMapLoaded = true;
+                    } else {
+                        console.warn('AMap 未加载，等待后重试...');
+                        setTimeout(() => {
+                            switchView('admin');
+                        }, 500);
+                    }
+                }
+            }
+        }
+
+        // ========== 核心修改：证书生成改为图片+移动端保存 ==========
+        function downloadCertificate() {
+            const certModal = document.getElementById('certModal');
+            const certModalInner = document.getElementById('certModalInner');
+            certModal.classList.add('show');
+
+            // 1. 创建证书HTML模板（保留原有美观样式）
+            const certHtml = `
+                <div id="cert-template" style="width: 595px; height: 842px; background: #fff; font-family: 'SimSun', '宋体', serif; position: relative; padding: 20px; box-sizing: border-box;">
+                    <!-- 双层绿色边框 -->
+                    <div style="position: absolute; top: 15px; left: 15px; right: 15px; bottom: 15px; border: 2px solid #29b67d;"></div>
+                    <div style="position: absolute; top: 25px; left: 25px; right: 25px; bottom: 25px; border: 1px solid #29b67d;"></div>
+                    
+                    <!-- 标题区域 -->
+                    <div style="text-align: center; margin-top: 40px;">
+                        <h1 style="color: #2e7d32; font-size: 36px; margin: 0; font-weight: bold;">志愿服务证书</h1>
+                        <p style="color: #29b67d; font-size: 14px; margin: 10px 0 5px 0;">VOLUNTEER SERVICE CERTIFICATE</p>
+                        <hr style="width: 180px; border: 1px solid #29b67d; margin: 0 auto;">
+                    </div>
+                    
+                    <!-- 正文区域 -->
+                    <div style="margin-top: 50px; padding: 0 50px; font-size: 16px; line-height: 1.8;">
+                        <p style="margin: 0;">XXX学校  XXX</p>
+                        <p style="margin: 20px 0 0 0;">在2026年“智伴晚晴 · 青年助老”志愿服务活动中，积极投身适老化数字帮扶、</p>
+                        <p style="margin: 0;">老人陪伴等志愿服务工作，累计服务时长102.3小时，用青春力量温暖老年群体。被评为</p>
+                    </div>
+                    
+                    <!-- 荣誉称号 -->
+                    <div style="text-align: center; margin-top: 20px;">
+                        <h2 style="font-size: 28px; margin: 0; font-weight: bold;">优秀助老志愿者</h2>
+                    </div>
+                    
+                    <!-- 鼓励语 -->
+                    <div style="padding: 0 50px; font-size: 16px; margin-top: 30px;">
+                        <p style="margin: 0;">特颁此证，以资鼓励！</p>
+                    </div>
+                    
+                    <!-- 印章与落款区域 -->
+                    <div style="position: absolute; bottom: 80px; right: 50px; display: flex; gap: 20px;">
+                        <!-- 印章1：智伴晚晴项目组 -->
+                        <div style="width: 80px; height: 80px; border-radius: 50%; border: 2px solid #2e7d32; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #2e7d32; font-size: 10px; text-align: center; background: rgba(46,125,50,0.05);">
+                            <span>智伴晚晴</span>
+                            <span style="font-size: 9px;">项目组</span>
+                            <span style="font-size: 8px;">2026年3月</span>
+                        </div>
+                        <!-- 印章2：青年助老驿站 -->
+                        <div style="width: 80px; height: 80px; border-radius: 50%; border: 2px solid #2e7d32; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #2e7d32; font-size: 10px; text-align: center; background: rgba(46,125,50,0.05);">
+                            <span>青年助老驿站</span>
+                            <span style="font-size: 9px;">志愿者服务中心</span>
+                        </div>
+                    </div>
+                    
+                    <!-- 证书编号 -->
+                    <div style="position: absolute; bottom: 30px; left: 50px; font-size: 14px;">
+                        证书编号：ZBWQ-${Math.floor(Math.random() * 10000000)}
+                    </div>
+                </div>
+            `;
+        
+            // 2. 创建临时渲染容器
+            const tempDiv = document.createElement('div');
+            tempDiv.style.position = 'fixed';
+            tempDiv.style.top = '-9999px';
+            tempDiv.style.left = '-9999px';
+            tempDiv.innerHTML = certHtml;
+            document.body.appendChild(tempDiv);
+        
+            // 3. 等待DOM渲染完成后生成图片
+            setTimeout(() => {
+                const certTemplate = document.getElementById('cert-template');
+                if (!certTemplate) {
+                    alert('证书模板加载失败！');
+                    certModal.classList.remove('show');
+                    document.body.removeChild(tempDiv);
+                    return;
+                }
+        
+                // 4. 生成高清证书图片
+                html2canvas(certTemplate, {
+                    scale: 2, // 2倍高清
+                    useCORS: true,
+                    allowTaint: true,
+                    backgroundColor: '#ffffff',
+                    logging: false,
+                    timeout: 15000
+                }).then(canvas => {
+                    // 移除临时模板
+                    document.body.removeChild(tempDiv);
+        
+                    // 5. 转换为Blob格式（支持下载）
+                    canvas.toBlob(function(blob) {
+                        const imgUrl = URL.createObjectURL(blob);
+                        const certFileName = `优秀助老志愿者证书_${new Date().getTime()}.png`;
+        
+                        // 6. 显示证书图片和保存按钮
+                        certModalInner.innerHTML = `
+                            <div style="text-align: center;">
+                                <h3 style="margin-bottom: 1rem; color: #333;">优秀助老志愿者证书</h3>
+                                <img src="${imgUrl}" class="cert-img" alt="志愿者证书">
+                                <p class="save-tip">
+                                    方式1：长按图片 → 选择“保存图片”到相册<br>
+                                    方式2：点击下方按钮直接下载
+                                </p>
+                                <button class="save-cert-btn" onclick="saveCertImage('${imgUrl}', '${certFileName}')">
+                                    下载证书图片到相册
+                                </button>
+                                <button class="close-cert-btn" onclick="closeCertModal()">
+                                    关闭
+                                </button>
+                            </div>
+                        `;
+        
+                        // 隐藏加载提示
+                        document.querySelector('.loading-tip').style.display = 'none';
+                    }, 'image/png');
+                }).catch(err => {
+                    console.error('证书图片生成失败：', err);
+                    certModalInner.innerHTML = `<p style="color: red; text-align: center; padding: 2rem;">证书生成失败，请刷新重试</p>`;
+                    setTimeout(() => {
+                        certModal.classList.remove('show');
+                    }, 2000);
+                    document.body.removeChild(tempDiv);
+                });
+            }, 800);
+        }
+
+        // 保存证书图片到相册
+        function saveCertImage(imgUrl, fileName) {
+            try {
+                if (window.navigator.msSaveBlob) {
+                    // IE/Edge 兼容
+                    window.navigator.msSaveBlob(imgUrl, fileName);
+                } else if (typeof saveAs !== 'undefined') {
+                    // 主流移动端浏览器
+                    fetch(imgUrl)
+                        .then(response => response.blob())
+                        .then(blob => {
+                            saveAs(blob, fileName);
+                            alert('证书图片已开始下载，请到相册查看！');
+                        });
+                } else {
+                    // 兜底方案：创建下载链接
+                    const a = document.createElement('a');
+                    a.href = imgUrl;
+                    a.download = fileName;
+                    a.style.display = 'none';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    alert('证书图片已下载，请到相册查看！');
+                }
+            } catch (e) {
+                alert('下载失败，请长按图片手动保存到相册！');
+            }
+        }
+
+        // 关闭证书弹窗
+        function closeCertModal() {
+            const certModal = document.getElementById('certModal');
+            certModal.classList.remove('show');
+            // 重置弹窗内容
+            document.querySelector('.loading-tip').style.display = 'block';
+            document.getElementById('certModalInner').innerHTML = '';
+        }
+
+        // 初始化朝阳区街道地图
+        function initChaoyangMap() {
+            const mapContainer = document.getElementById('chaoyangMap');
+            if (!mapContainer) return;
+
+            // 再次检查 AMap 是否存在，避免报错
+            if (typeof AMap === 'undefined') {
+                console.error('AMap 未定义，地图初始化失败');
+                mapContainer.querySelector('.map-loading').textContent = '地图加载失败';
+                return;
+            }
+
+            const map = new AMap.Map('chaoyangMap', {
+                zoom: 12,
+                center: [116.480881, 39.949419],
+                resizeEnable: true,
+                mapStyle: 'amap://styles/normal'
+            });
+
+            // 隐藏加载提示
+            mapContainer.querySelector('.map-loading').style.display = 'none';
+
+            // 添加地图控件
+            map.addControl(new AMap.Scale());
+            map.addControl(new AMap.ZoomControl({ position: 'RB' }));
+
+            // 标记朝阳区核心位置
+            const marker = new AMap.Marker({
+                position: [116.480881, 39.949419],
+                title: '北京朝阳区',
+                icon: new AMap.Icon({
+                    size: new AMap.Size(30, 30),
+                    image: 'https://webapi.amap.com/theme/v1.3/markers/n/mark_b.png',
+                    imageSize: new AMap.Size(30, 30)
+                })
+            });
+            map.add(marker);
+
+            // 信息窗口
+            const infoWindow = new AMap.InfoWindow({
+                content: '<div style="padding: 10px; font-size: 14px;">北京朝阳区<br>志愿者服务覆盖区域</div>',
+                offset: new AMap.Pixel(0, -30)
+            });
+            marker.on('click', function() {
+                infoWindow.open(map, marker.getPosition());
+            });
+
+            // 绘制朝阳区边界
+            AMapUI.load(['ui/geo/DistrictExplorer'], function(DistrictExplorer) {
+                const explorer = new DistrictExplorer({ map: map });
+                explorer.loadDistrictNode(110105, function(error, node) {
+                    if (error) {
+                        console.error('加载朝阳区边界失败', error);
+                        return;
+                    }
+                    const polygon = new AMap.Polygon({
+                        path: node.getBoundaries(),
+                        strokeColor: '#29b67d',
+                        strokeWeight: 3,
+                        fillColor: 'rgba(41, 182, 125, 0.1)',
+                        fillOpacity: 0.2
+                    });
+                    map.add(polygon);
+                    map.setFitView([polygon], false, [50, 50]);
+                });
+            });
+        }
+
+        // 初始化饼图（服务类型占比）
+        window.onload = function () {
+          const ctx1 = document.getElementById('serviceTypeChart').getContext('2d');
+          new Chart(ctx1, {
+            type: 'pie',
+            data: {
+              labels: ['生活服务', '手机教学', '健康陪伴', '家电维修'],
+              datasets: [{
+                data: [40, 30, 20, 10],
+                backgroundColor: [
+                  '#FF6384',
+                  '#36A2EB',
+                  '#FFCE56',
+                  '#4BC0C0'
+                ],
+                borderWidth: 1
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: {
+                  position: 'top',
+                },
+                tooltip: {
+                  callbacks: {
+                    label: function(context) {
+                      return `${context.label}: ${context.parsed}%`;
+                    }
+                  }
+                }
+              }
+            }
+          });
+        
+          // 初始化折线图（趋势分析）
+          const ctx2 = document.getElementById('trendChart').getContext('2d');
+          new Chart(ctx2, {
+            type: 'line',
+            data: {
+              labels: ['2026-01', '2026-02', '2026-03'],
+              datasets: [{
+                label: '服务量',
+                data: [1200, 1350, 1500],
+                borderColor: '#29b67d',
+                backgroundColor: 'rgba(41, 182, 125, 0.1)',
+                tension: 0.3,
+                fill: true
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                y: {
+                  beginAtZero: true
+                }
+              },
+              plugins: {
+                legend: {
+                  display: false
+                }
+              }
+            }
+          });
+        };
+    </script>
+</body>
+</html>

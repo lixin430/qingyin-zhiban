@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>智伴晚晴 · 青年助老驿站</title>
+  <style>
+      /* CSS变量：匹配参考图配色 */
+      :root {
+        --bg-card: #ffffff;
+        --text-main: #fb913d;
+        --text-desc: #666666;
+        /* 角色专属色 */
+        --elder-border: #ff7043;
+        --elder-btn: #ff7043;
+        --elder-hover: #fff3e0;
+        --volunteer-border: #29b67d;
+        --volunteer-btn: #29b67d;
+        --volunteer-hover: #e8f9f2;
+        --admin-border: #42a5f5;
+        --admin-btn: #42a5f5;
+        --admin-hover: #e3f2fd;
+        --shadow-card: 0 2px 8px rgba(0,0,0,0.08);
+        --shadow-hover: 0 8px 16px rgba(0,0,0,0.12);
+        --transition-all: all 0.3s ease;
+      }
+      [data-theme="dark"] {
+        --bg-card: #384452;
+        --text-main: #f5f5f5;
+        --text-desc: #cfd8dc;
+        --elder-border: #ffab91;
+        --elder-hover: #4c372e;
+        --volunteer-border: #81c784;
+        --volunteer-hover: #2e5a31;
+        --admin-border: #90caf9;
+        --admin-hover: #284b70;
+      }
+  
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+  
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      }
+  
+      body {
+        color: var(--text-main);
+        min-height: 100vh;
+        padding: 20px 15px;
+        /* background-image: url('img/bg1.jpg'); */
+  	  background-image: url('img/bg10.png');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+        position: relative;
+      }
+  
+      .setting-btn {
+        position: fixed;
+        top: 15px;
+        right: 15px;
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        background: var(--bg-card);
+        border: none;
+        color: var(--volunteer-border);
+        font-size: 20px;
+        cursor: pointer;
+        box-shadow: var(--shadow-card);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 999;
+        transition: var(--transition-all);
+        animation: fadeInUp 0.8s ease-out forwards;
+      }
+      .setting-btn:hover {
+        transform: rotate(90deg) scale(1.1);
+        background: var(--volunteer-border);
+        color: #fff;
+      }
+  
+      .container {
+        max-width: 700px;
+        margin: 0 auto;
+        padding-top: 100px;
+        opacity: 0;
+        animation: fadeInUp 1s ease-out forwards;
+      }
+  
+      .page-title {
+          font-size: 50px;
+          font-weight: bold;
+          color: #ffff00; /* 文字颜色为黄色 */
+          text-align: center;
+          margin-bottom: 15px;
+          text-shadow: 
+              -1px -1px 0 red,   /* 左上 */
+              1px -1px 0 red,    /* 右上 */
+              1px 1px 0 red,     /* 右下 */
+              -1px 1px 0 red;    /* 左下 */
+      }
+  
+      .time-tag {
+        background: var(--bg-card);
+        color: var(--text-desc);
+        font-size: 20px;
+        padding: 6px 12px;
+        border-radius: 20px;
+        text-align: center;
+        margin: 0 auto 25px;
+        width: fit-content;
+        box-shadow: var(--shadow-card);
+      }
+  
+      .role-cards {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        margin-bottom: 20px;
+      }
+      @media (min-width: 576px) {
+        .role-cards {
+          flex-direction: row;
+          justify-content: space-between;
+          gap: 15px;
+        }
+      }
+  
+      .role-card {
+        background: var(--bg-card);
+        border-radius: 12px;
+        border: 2px solid;
+        padding: 30px 15px; 
+        box-shadow: var(--shadow-card);
+        min-height: 350px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        flex: 1;
+        cursor: pointer;
+        transition: var(--transition-all);
+        position: relative;
+        overflow: hidden;
+        opacity: 0;
+        animation: fadeInUp 0.8s ease-out forwards;
+      }
+      .elder-card { animation-delay: 0.2s; border-color: var(--elder-border); }
+      .volunteer-card { animation-delay: 0.4s; border-color: var(--volunteer-border); }
+      .admin-card { animation-delay: 0.6s; border-color: var(--admin-border); }
+  
+      .role-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-hover);
+      }
+      .elder-card:hover { background: var(--elder-hover); border-color: #ff5722; }
+      .volunteer-card:hover { background: var(--volunteer-hover); border-color: #1e88e5; }
+      .admin-card:hover { background: var(--admin-hover); border-color: #1976d2; }
+  
+      .card-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 24px;
+        margin-bottom: 15px;
+        background: rgba(0,0,0,0.05);
+        transition: var(--transition-all);
+      }
+      .role-card:hover .card-icon {
+        transform: scale(1.1);
+      }
+      .elder-icon { color: var(--elder-border); }
+      .volunteer-icon { color: #e91e63; }
+      .admin-icon { color: var(--admin-border); }
+  
+      .card-content {
+        text-align: center;
+        transition: var(--transition-all);
+      }
+      .card-title {
+        font-size: 22px;
+        font-weight: bold;
+        margin-bottom: 10px;
+      }
+      .card-desc {
+        font-size: 15px;
+        color: var(--text-desc);
+        line-height: 1.8;
+      }
+  
+      .card-btn {
+        width: 120px;
+        padding: 12px 0;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: bold;
+        color: #fff;
+        cursor: pointer;
+        transition: var(--transition-all);
+      }
+      .elder-btn { background: var(--elder-btn); }
+      .volunteer-btn { background: var(--volunteer-btn); }
+      .admin-btn { background: var(--admin-btn); }
+      .card-btn:hover {
+        opacity: 0.9;
+        transform: scale(1.05);
+      }
+  
+      /* 语音按钮样式（新增状态支持） */
+      .voice-btn {
+        background: transparent;
+        border: 2px solid var(--volunteer-border);
+        color: var(--volunteer-border);
+        padding: 10px 20px;
+        border-radius: 30px;
+        font-size: 16px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 auto 15px;
+        transition: var(--transition-all);
+        opacity: 0;
+        animation: fadeInUp 0.8s ease-out forwards;
+        animation-delay: 0.8s;
+      }
+      .voice-btn:hover {
+        background: var(--volunteer-border);
+        color: #fff;
+      }
+      .voice-btn.recording {
+        border-color: #e91e63;
+        color: #e91e63;
+      }
+      .voice-btn.recognizing {
+        border-color: #29b67d;
+        color: #29b67d;
+      }
+  
+      /* 语音状态提示 */
+      .voice-status {
+        text-align: center;
+        font-size: 14px;
+        color: var(--text-desc);
+        margin-top: 10px;
+        min-height: 20px;
+      }
+      .voice-status.recording { color: #e91e63; }
+      .voice-status.success { color: #29b67d; }
+      .voice-status.error { color: #f44336; }
+    </style>
+</head>
+<body data-theme="light">
+  <button class="setting-btn" id="themeBtn" title="切换深浅色模式">⚙️</button>
+
+  <div class="container">
+    <h1 class="page-title">智伴晚晴<br>青年助老驿站</h1>
+    <div class="time-tag" id="currentTime">2026/02/07 23:54:54</div>
+
+    <div class="role-cards">
+      <div class="role-card elder-card" onclick="jumpToPage('old.html')">
+        <div class="card-icon elder-icon">📍</div>
+        <div class="card-content">
+          <h2 class="card-title">我是老人</h2>
+          <p class="card-desc">发布需求 查看<br>服务 学习教程</p>
+        </div>
+        <button class="card-btn elder-btn">快捷验证</button>
+      </div>
+
+   
+      <div class="role-card volunteer-card" onclick="jumpToPage('volunteer.html')">
+        <div class="card-icon volunteer-icon">❤️</div>
+        <div class="card-content">
+          <h2 class="card-title">我是志愿者</h2>
+          <p class="card-desc">接单服务 管理<br>订单 上传教程</p>
+        </div>
+        <button class="card-btn volunteer-btn">登录/注册</button>
+      </div>
+
+      <div class="role-card admin-card" onclick="jumpToPage('admin.html')">
+        <div class="card-icon admin-icon">⚙️</div>
+        <div class="card-content">
+          <h2 class="card-title">我是管理员</h2>
+          <p class="card-desc">管控用户 处理<br>订单 数据统计</p>
+        </div>
+        <button class="card-btn admin-btn">后台登录</button>
+      </div>
+    </div>
+
+    <button class="voice-btn" id="voiceBtn">🎤 说出您的身份</button>
+    <div class="voice-status" id="voiceStatus">支持语音识别：请说“我是老人”、“我是志愿者”或“我是管理员”</div>
+  </div>
+
+  <script>
+    // 全局音频对象，确保同一时间只播放一个音频
+    let currentAudio = null;
+
+    // 语音文本与音频文件的映射表（对应你提供的10个MP3）
+    const audioMap = {
+      '欢迎来到智伴晚晴青年助老驿站，请手动选择或说出您的身份': 'audio/1.mp3',
+      '已切换为浅色模式': 'audio/2.mp3',
+      '已切换为深色模式': 'audio/3.mp3',
+      '请说出您的身份，我正在录音': 'audio/4.mp3',
+      '已识别为老人，正在跳转': 'audio/5.mp3',
+      '已识别为志愿者，正在跳转': 'audio/6.mp3',
+      '已识别为管理员，正在跳转': 'audio/7.mp3',
+      '您的设备不支持语音录制，请升级系统或更换设备': 'audio/8.mp3',
+      '麦克风权限被拒绝，请在APP权限设置中开启': 'audio/9.mp3',
+      '未识别到有效身份，请说“我是老人”、“我是志愿者”或“我是管理员”': 'audio/10.mp3'
+    };
+
+    function speak(text) {
+      // 停止当前正在播放的音频
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio = null;
+      }
+
+      // 查找匹配的音频文件
+      const audioPath = audioMap[text];
+      if (audioPath) {
+        currentAudio = new Audio(audioPath);
+        // 手机端音频播放配置
+        currentAudio.volume = 1;
+        // 尝试播放音频，失败则降级为TTS
+        currentAudio.play().catch(error => {
+          console.warn('音频自动播放失败（浏览器限制），降级为TTS：', error);
+          fallbackToTTS(text);
+        });
+      } else {
+        // 没有对应音频文件时，使用原生TTS降级
+        fallbackToTTS(text);
+      }
+    }
+
+    
+    function fallbackToTTS(text) {
+      if ('speechSynthesis' in window) {
+        speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'zh-CN';
+        utter.rate = 0.9;
+        utter.volume = 1;
+        utter.pitch = 1.1;
+        speechSynthesis.speak(utter);
+      }
+    }
+   
+    // 页面跳转
+    function jumpToPage(pageUrl) {
+      window.location.href = pageUrl;
+    }
+   
+    // 更新时间
+    function updateTime() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const day = String(now.getDate()).padStart(2, '0');
+      const hour = String(now.getHours()).padStart(2, '0');
+      const minute = String(now.getMinutes()).padStart(2, '0');
+      const second = String(now.getSeconds()).padStart(2, '0');
+      document.getElementById('currentTime').textContent = `${year}/${month}/${day} ${hour}:${minute}:${second}`;
+    }
+   
+    // 主题切换（仅播报模式切换，无欢迎语）
+    const themeBtn = document.getElementById('themeBtn');
+    const htmlBody = document.body;
+    const initTheme = localStorage.getItem('zbwq-theme') || 'light';
+    htmlBody.setAttribute('data-theme', initTheme);
+   
+    themeBtn.addEventListener('click', () => {
+      const currentTheme = htmlBody.getAttribute('data-theme');
+      const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+      htmlBody.setAttribute('data-theme', newTheme);
+      localStorage.setItem('zbwq-theme', newTheme);
+      // 仅播报模式切换，不会触发欢迎语
+      speak(`已切换为${newTheme === 'light' ? '浅色' : '深色'}模式`);
+    });
+
+    function uint8ToBase64(uint8Array) {
+      let binary = '';
+      const chunkSize = 1024;
+      for (let i = 0; i < uint8Array.length; i += chunkSize) {
+        const chunk = uint8Array.subarray(i, i + chunkSize);
+        binary += String.fromCharCode.apply(null, chunk);
+      }
+      return btoa(binary);
+    }
+
+  
+    async function checkMicrophonePermission() {
+      try {
+        if (navigator.permissions && navigator.permissions.query) {
+          const status = await navigator.permissions.query({ name: 'microphone' });
+          if (status.state === 'denied') {
+            throw new Error('麦克风权限被拒绝，请在APP权限设置中开启');
+          }
+        }
+        return true;
+      } catch (error) {
+        console.warn('权限检测失败，继续尝试采集：', error);
+        return true;
+      }
+    }
+
+    async function captureAudio() {
+      await checkMicrophonePermission();
+      
+      const audioConstraints = {
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+          channelCount: 1,
+          sampleRate: 16000,
+          sampleSize: 16
+        }
+      };
+
+      const stream = await navigator.mediaDevices.getUserMedia(audioConstraints);
+
+      let mimeType = 'audio/webm;codecs=opus';
+      if (!MediaRecorder.isTypeSupported(mimeType)) {
+        mimeType = 'audio/mp4;codecs=mp4a.40.2';
+        if (!MediaRecorder.isTypeSupported(mimeType)) {
+          mimeType = 'audio/wav';
+        }
+      }
+
+      const mediaRecorder = new MediaRecorder(stream, { mimeType });
+      console.log('使用音频格式：', mimeType);
+
+      const audioChunks = [];
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data.size > 0) {
+          audioChunks.push(e.data);
+        }
+      };
+
+      mediaRecorder.start(500);
+
+      const stop = async () => {
+        return new Promise((resolve, reject) => {
+          mediaRecorder.onstop = async () => {
+            try {
+              stream.getTracks().forEach(track => track.stop());
+
+              if (audioChunks.length === 0) {
+                reject(new Error('未采集到任何音频数据，请靠近麦克风重试'));
+                return;
+              }
+
+              const audioBlob = new Blob(audioChunks, { type: mimeType });
+              let audioContext;
+              try {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+              } catch (error) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+              }
+
+              const arrayBuffer = await audioBlob.arrayBuffer();
+              const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
+              const channelData = audioBuffer.getChannelData(0);
+              const int16Array = new Int16Array(channelData.length);
+              for (let i = 0; i < channelData.length; i++) {
+                const sample = Math.max(-1, Math.min(1, channelData[i]));
+                int16Array[i] = sample < 0 ? sample * 0x8000 : sample * 0x7fff;
+              }
+
+              const byteArray = new Uint8Array(int16Array.buffer);
+              const base64 = uint8ToBase64(byteArray);
+              resolve(base64);
+            } catch (error) {
+              reject(new Error('音频格式转换失败：' + error.message));
+            }
+          };
+
+          mediaRecorder.stop();
+        });
+      };
+
+      return { stop };
+    }
+
+    // ======================
+    // 调用后端识别接口（和 old.html 完全一致，固定普通话）
+    // ======================
+    async function recognizeWithBaidu(audioBase64) {
+      try {
+        const backendUrl = 'http://118.31.245.176:3000/api/voice/recognize';
+
+        const response = await fetch(backendUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ 
+            audioBase64: audioBase64,
+            language: "mandarin" // 固定普通话识别
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error(`后端接口返回错误：${response.status}`);
+        }
+
+        const result = await response.json();
+        if (result.code === 0) {
+          return result.result;
+        } else {
+          throw new Error(result.msg || '识别失败');
+        }
+      } catch (error) {
+        console.error('调用后端失败：', error);
+        throw error;
+      }
+    }
+   
+    // 启动语音识别流程（和 old.html 结构一致）
+    async function startVoiceRecognition() {
+      const voiceBtn = document.getElementById('voiceBtn');
+      const voiceStatus = document.getElementById('voiceStatus');
+   
+      if (voiceBtn.classList.contains('recording')) return;
+   
+      if (!navigator.mediaDevices || !MediaRecorder) {
+        voiceStatus.textContent = '❌ 您的设备不支持语音录制';
+        voiceStatus.className = 'voice-status error';
+        speak('您的设备不支持语音录制，请升级系统或更换设备');
+        return;
+      }
+   
+      voiceBtn.textContent = '🎙️ 正在录音...';
+      voiceBtn.classList.add('recording');
+      voiceStatus.textContent = '请说出您的身份（5秒）...';
+      voiceStatus.className = 'voice-status recording';
+      speak('请说出您的身份，我正在录音');
+   
+      try {
+        const { stop } = await captureAudio();
+   
+        setTimeout(async () => {
+          try {
+            voiceStatus.textContent = '正在处理音频...';
+            const audioBase64 = await stop();
+   
+            voiceBtn.classList.remove('recording');
+            voiceBtn.classList.add('recognizing');
+            voiceStatus.textContent = '正在识别...';
+            voiceStatus.className = 'voice-status recognizing';
+   
+            const transcript = await recognizeWithBaidu(audioBase64);
+   
+            voiceStatus.textContent = `识别结果："${transcript}"`;
+            voiceStatus.className = 'voice-status success';
+            voiceBtn.textContent = '✅ 识别成功';
+   
+            if (transcript.includes('老人')) {
+              speak('已识别为老人，正在跳转');
+              setTimeout(() => jumpToPage('old.html'), 1500);
+            } else if (transcript.includes('志愿者') || transcript.includes('志愿')) {
+              speak('已识别为志愿者，正在跳转');
+              setTimeout(() => jumpToPage('volunteer.html'), 1500);
+            } else if (transcript.includes('管理员') || transcript.includes('管理')) {
+              speak('已识别为管理员，正在跳转');
+              setTimeout(() => jumpToPage('admin.html'), 1500);
+            } else {
+              throw new Error('未识别到有效身份，请说“我是老人”、“我是志愿者”或“我是管理员”');
+            }
+          } catch (error) {
+            voiceBtn.classList.remove('recording', 'recognizing');
+            voiceBtn.textContent = '🎤 再次说话';
+            voiceStatus.textContent = `❌ ${error.message}`;
+            voiceStatus.className = 'voice-status error';
+            speak(error.message);
+          }
+        }, 5000); // 录音时长改为5秒，和 old.html 一致
+      } catch (error) {
+        voiceBtn.classList.remove('recording', 'recognizing');
+        voiceBtn.textContent = '🎤 录音失败';
+        let errorMsg = error.message || '无法启动音频源';
+        if (errorMsg.includes('not allowed') || errorMsg.includes('denied')) {
+          errorMsg = '麦克风权限被拒绝，请在APP权限设置中开启';
+        } else if (errorMsg.includes('start audio source')) {
+          errorMsg = '无法访问麦克风，请检查是否被其他应用占用，或重启APP';
+        }
+        voiceStatus.textContent = `❌ ${errorMsg}`;
+        voiceStatus.className = 'voice-status error';
+        speak(errorMsg);
+      }
+    }
+   
+    // 绑定语音按钮
+    document.getElementById('voiceBtn').addEventListener('click', startVoiceRecognition);
+   
+    // 初始化
+    updateTime();
+    setInterval(updateTime, 1000);
+   
+    // 页面加载时播放欢迎语
+    window.addEventListener('load', () => {
+      speak('欢迎来到智伴晚晴青年助老驿站，请手动选择或说出您的身份');
+    });
+  </script>
+</body>
+</html>

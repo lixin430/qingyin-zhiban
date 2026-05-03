@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>管理员后台 · 智伴晚晴</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+        }
+
+        :root {
+            /* 恢复天蓝色主色调 */
+            --primary-blue: #87CEEB; /* 天蓝色（主色） */
+            --deep-blue: #1E90FF;     /* 深天蓝 */
+            --light-blue: #ADD8E6;   /* 浅天蓝 */
+            --success-green: #4CAF50;
+            --danger-red: #e91e63;
+            --text-main: #333;
+            --bg-light: #f8f9fa;
+            --border-color: #ddd;
+            --shadow: 0 2px 8px rgba(0,0,0,0.1);
+            --font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+        }
+
+        body {
+            background: var(--bg-light);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1rem;
+            padding-bottom: env(safe-area-inset-bottom);
+            padding-top: calc(1rem + env(safe-area-inset-top));
+        }
+
+        /* 标题+返回按钮容器样式（结构不变，仅改颜色） */
+        .title-header {
+            position: relative;
+            margin-bottom: 1.5rem;
+            width: 100%;
+            max-width: 1200px;
+            padding: 0 1rem;
+        }
+
+        /* 返回按钮 - 改回天蓝色调 */
+        .back-btn {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 0.6rem 1.2rem;
+            background: var(--primary-blue); /* 恢复天蓝色 */
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: background 0.2s ease;
+            min-width: 100px;
+        }
+        .back-btn:hover {
+            background: var(--deep-blue); /* 恢复深天蓝hover */
+        }
+
+        /* 标题样式 - 改回天蓝色调 */
+        .page-title {
+            font-size: 1.8rem;
+            color: var(--deep-blue); /* 恢复深天蓝 */
+            text-align: center;
+            margin: 0;
+            padding: 0.5rem 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        /* 左侧导航栏 - 恢复天蓝色系 */
+        .sidebar {
+            flex: 1;
+            min-width: 200px;
+            order: 1;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 0;
+        }
+
+        .nav-item {
+            padding: 1rem 1.2rem;
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .nav-item:hover {
+            background: var(--light-blue); /* 恢复浅天蓝hover */
+            color: var(--deep-blue); /* 恢复深天蓝文字 */
+        }
+
+        .nav-item.active {
+            background: var(--primary-blue); /* 恢复天蓝色 */
+            color: white;
+            border-color: var(--primary-blue); /* 恢复天蓝色边框 */
+        }
+
+        /* 右侧内容区 */
+        .main-content {
+            flex: 3;
+            min-width: 300px;
+            order: 2;
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .content-header .page-title {
+            font-size: 1.8rem;
+            color: var(--deep-blue); /* 恢复深天蓝 */
+            font-weight: bold;
+            text-align: left;
+            padding: 0;
+        }
+
+        /* 批量按钮 - 恢复天蓝色调 */
+        .btn-batch {
+            padding: 0.6rem 1.2rem;
+            background: var(--primary-blue); /* 恢复天蓝色 */
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s ease;
+        }
+
+        .btn-batch:hover {
+            background: var(--deep-blue); /* 恢复深天蓝hover */
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: var(--primary-blue); /* 恢复天蓝色 */
+            border-bottom: 2px solid var(--primary-blue); /* 恢复天蓝色边框 */
+            padding-bottom: 0.3rem;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+
+        th, td {
+            padding: 0.8rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background: var(--light-blue); /* 恢复浅天蓝背景 */
+            color: var(--deep-blue); /* 恢复深天蓝文字 */
+            font-weight: bold;
+        }
+
+        tr:hover {
+            background: #f0f8ff;
+        }
+
+        .action-btn {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.85rem;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 0.5rem;
+            transition: background 0.2s ease;
+            border: none;
+        }
+
+        .btn-edit {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-delete {
+            background: var(--danger-red);
+            color: white;
+        }
+
+        .btn-freeze {
+            background: #f57c00;
+            color: white;
+        }
+
+        .btn-unfreeze {
+            background: #2196F3;
+            color: white;
+        }
+
+        .btn-confirm {
+            background: var(--deep-blue); /* 恢复深天蓝 */
+            color: white;
+        }
+
+        .operation-log {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: #f0f8ff;
+            border-left: 4px solid var(--primary-blue); /* 恢复天蓝色 */
+            font-size: 0.9rem;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        /* 响应式调整（无变化） */
+        @media (max-width: 768px) {
+            .back-btn {
+                position: relative;
+                left: unset;
+                top: unset;
+                transform: unset;
+                width: 100%;
+                margin-bottom: 0.8rem;
+            }
+
+            .title-header {
+                margin-bottom: 1rem;
+            }
+
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                order: 1;
+                margin-bottom: 1rem;
+            }
+
+            .main-content {
+                order: 2;
+            }
+
+            .content-header {
+                flex-direction: column;
+                gap: 0.8rem;
+                align-items: stretch;
+            }
+
+            .content-header .page-title {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="title-header">
+        <button class="back-btn" onclick="goBack()">← 返回首页</button>
+        <h1 class="page-title">管理员后台</h1>
+    </div>
+
+    <div class="container">
+        <div class="sidebar">
+            <ul class="nav-menu">
+                <li class="nav-item active" onclick="showSection('user')">用户管理</li>
+                <li class="nav-item" onclick="showSection('order')">订单管理</li>
+                <li class="nav-item" onclick="showSection('content')">内容管理</li>
+                <li class="nav-item" onclick="showSection('system')">系统设置</li>
+            </ul>
+        </div>
+
+  
+        <div class="main-content">
+            <!-- 用户管理 -->
+            <div id="user" class="card" style="display: block;">
+                <div class="content-header">
+                    <h2 class="page-title">用户管理</h2>
+                    <button class="btn-batch" onclick="batchOperation()">批量操作</button>
+                </div>
+                <div class="section-title">志愿者审核</div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>姓名</th>
+                                <th>手机号</th>
+                                <th>申请时间</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>张三</td>
+                                <td>138****1234</td>
+                                <td>2026-01-15</td>
+                                <td><span style="color: #4CAF50;">待审核</span></td>
+                                <td>
+                                    <button class="action-btn btn-edit" onclick="editUser()">审核</button>
+                                    <button class="action-btn btn-delete" onclick="rejectUser()">拒绝</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>李四</td>
+                                <td>139****5678</td>
+                                <td>2026-01-14</td>
+                                <td><span style="color: #2196F3;">已通过</span></td>
+                                <td>
+                                    <button class="action-btn btn-edit">查看</button>
+                                    <button class="action-btn btn-freeze">冻结</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="section-title">老人信息管理</div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>姓名</th>
+                                <th>年龄</th>
+                                <th>所在社区</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>王奶奶</td>
+                                <td>78岁</td>
+                                <td>朝阳社区</td>
+                                <td><span style="color: #4CAF50;">正常</span></td>
+                                <td>
+                                    <button class="action-btn btn-edit">编辑</button>
+                                    <button class="action-btn btn-delete">删除</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="operation-log">
+                    <strong>操作日志：</strong><br>
+                    2026-01-15 10:30 张三提交志愿者申请<br>
+                    2026-01-15 11:00 管理员审核通过<br>
+                    2026-01-15 14:20 王奶奶账户信息更新
+                </div>
+            </div>
+
+            <!-- 订单管理 -->
+            <div id="order" class="card" style="display: none;">
+                <div class="content-header">
+                    <h2 class="page-title">订单管理</h2>
+                    <button class="btn-batch" onclick="batchOrder()">批量处理</button>
+                </div>
+                <div class="section-title">需求审核</div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>老人姓名</th>
+                                <th>服务类型</th>
+                                <th>申请时间</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>赵爷爷</td>
+                                <td>上门理发</td>
+                                <td>2026-01-16</td>
+                                <td><span style="color: #FF9800;">待审核</span></td>
+                                <td>
+                                    <button class="action-btn btn-confirm">通过</button>
+                                    <button class="action-btn btn-delete">驳回</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="section-title">服务异常处理</div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>订单编号</th>
+                                <th>问题描述</th>
+                                <th>上报时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>ORD20260116001</td>
+                                <td>志愿者未按时到达</td>
+                                <td>2026-01-16 14:30</td>
+                                <td>
+                                    <button class="action-btn btn-edit">处理</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="operation-log">
+                    <strong>操作日志：</strong><br>
+                    2026-01-16 15:00 订单 ORD20260116001 异常上报<br>
+                    2026-01-16 15:15 已通知志愿者重新安排
+                </div>
+            </div>
+
+            <!-- 内容管理 -->
+            <div id="content" class="card" style="display: none;">
+                <div class="content-header">
+                    <h2 class="page-title">内容管理</h2>
+                    <button class="btn-batch" onclick="batchContent()">批量审核</button>
+                </div>
+                <div class="section-title">教程审核</div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>标题</th>
+                                <th>上传人</th>
+                                <th>上传时间</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>智能手机使用指南</td>
+                                <td>张老师</td>
+                                <td>2026-01-15</td>
+                                <td><span style="color: #FF9800;">待审核</span></td>
+                                <td>
+                                    <button class="action-btn btn-confirm">通过</button>
+                                    <button class="action-btn btn-delete">拒绝</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="section-title">公告发布</div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>标题</th>
+                                <th>发布时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>2026年春节志愿服务安排</td>
+                                <td>2026-01-14</td>
+                                <td>
+                                    <button class="action-btn btn-edit">编辑</button>
+                                    <button class="action-btn btn-delete">删除</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="operation-log">
+                    <strong>操作日志：</strong><br>
+                    2026-01-15 10:00 发布新公告<br>
+                    2026-01-15 10:15 教程《智能手机使用指南》审核通过
+                </div>
+            </div>
+
+            <!-- 系统设置 -->
+            <div id="system" class="card" style="display: none;">
+                <div class="content-header">
+                    <h2 class="page-title">系统设置</h2>
+                    <button class="btn-batch" onclick="backupData()">数据导出</button>
+                </div>
+                <div class="section-title">权限分配</div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>角色</th>
+                                <th>权限范围</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>超级管理员</td>
+                                <td>全部功能</td>
+                                <td><button class="action-btn btn-edit">编辑</button></td>
+                            </tr>
+                            <tr>
+                                <td>普通管理员</td>
+                                <td>用户、订单、内容</td>
+                                <td><button class="action-btn btn-edit">编辑</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="section-title">区域设置</div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>区域名称</th>
+                                <th>负责人</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>朝阳区</td>
+                                <td>李主管</td>
+                                <td><button class="action-btn btn-edit">编辑</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="section-title">数据备份/导出</div>
+                <p>支持每日自动备份，可手动导出 CSV/Excel 格式。</p>
+                <div class="operation-log">
+                    <strong>操作日志：</strong><br>
+                    2026-01-15 02:00 自动备份完成<br>
+                    2026-01-15 10:00 数据导出成功
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        function goBack() {
+            window.location.href = 'admin.html';
+        }
+
+        function showSection(id) {
+            const sections = document.querySelectorAll('.card');
+            sections.forEach(section => section.style.display = 'none');
+
+            const target = document.getElementById(id);
+            target.style.display = 'block';
+
+            const items = document.querySelectorAll('.nav-item');
+            items.forEach(item => item.classList.remove('active'));
+            const activeItem = document.querySelector(`.nav-item[onclick="showSection('${id}')"]`);
+            activeItem.classList.add('active');
+        }
+
+        function batchOperation() {
+            alert("批量操作已触发，请选择具体操作（如：批量冻结、批量审核）");
+        }
+
+        function batchOrder() {
+            alert("批量订单处理中...");
+        }
+
+        function batchContent() {
+            alert("批量内容审核中...");
+        }
+
+        function backupData() {
+            alert("数据导出成功！文件已保存至本地。");
+        }
+
+        function editUser() {
+            alert("正在编辑用户信息...");
+        }
+
+        function rejectUser() {
+            alert("已拒绝该志愿者申请。");
+        }
+    </script>
+</body>
+</html>

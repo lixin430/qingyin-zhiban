@@ -1,0 +1,1719 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>智伴晚晴・需求发布页</title>
+  <style>
+    /* 全局适老化样式（保留不变） */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      min-height: 44px;
+      min-width: 44px;
+    }
+    body {
+      background-color: #f9f7f0;
+      color: #333;
+      padding: 20px 16px 80px;
+      min-height: 100vh;
+      line-height: 1.8;
+      position: relative;
+    }
+    .back-btn {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #fff;
+      color: #29b67d;
+      border: 2px solid #29b67d;
+      font-size: 24px;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+      box-shadow: 0 3px 8px rgba(41, 182, 125, 0.2);
+      transition: all 0.3s ease;
+    }
+    .back-btn:hover {
+      background: #29b67d;
+      color: #fff;
+      transform: scale(1.05);
+    }
+    .page-title {
+      text-align: center;
+      font-size: 40px;
+      font-weight: bold;
+      color: #2c6f4d;
+      margin: 20px 0 30px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #e8f5e9;
+    }
+    .step-container {
+      background: white;
+      border-radius: 20px;
+      padding: 30px 20px;
+      max-width: 450px;
+      margin: 0 auto 20px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      display: none;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.3s ease;
+    }
+    .step-container.active {
+      display: block;
+      transform: translateY(0);
+      opacity: 1;
+    }
+    .step-title {
+      font-size: 24px;
+      color: #2c6f4d;
+      text-align: center;
+      margin-bottom: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .step-title::before {
+      content: "🔹";
+      font-size: 28px;
+    }
+    .btn-group {
+      margin-top: 30px;
+      display: flex;
+      gap: 15px;
+    }
+    .prev-btn, .next-btn {
+      flex: 1;
+      padding: 16px 14px;
+      border-radius: 12px;
+      border: none;
+      font-size: 20px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    .prev-btn {
+      background: #e0e0e0;
+      color: #555;
+    }
+    .prev-btn:hover {
+      background: #d0d0d0;
+    }
+    .next-btn {
+      background: #2c6f4d;
+      color: white;
+    }
+    .next-btn:hover {
+      background: #235c3d;
+    }
+    .type-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .type-item {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 20px 16px;
+      border: 2px solid #ddd;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .type-item.active {
+      border-color: #2c6f4d;
+      background: #e8f5e9;
+      box-shadow: 0 0 0 3px rgba(44, 111, 77, 0.1);
+    }
+    .type-item:hover {
+      border-color: #90c2a7;
+    }
+    .type-icon {
+      font-size: 40px;
+      color: #2c6f4d;
+    }
+    .type-text {
+      font-size: 22px;
+    }
+    .date-picker {
+      width: 100%;
+      padding: 18px 16px;
+      font-size: 22px;
+      border: 2px solid #ddd;
+      border-radius: 12px;
+      outline: none;
+      margin-bottom: 20px;
+      background: #fafafa;
+    }
+    .date-picker:focus {
+      border-color: #2c6f4d;
+      box-shadow: 0 0 0 3px rgba(44, 111, 77, 0.1);
+    }
+    .time-voice-btn {
+      width: 100%;
+      padding: 16px 14px;
+      background: #e8f5e9;
+      color: #2c6f4d;
+      border: none;
+      border-radius: 12px;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: background 0.2s ease;
+    }
+    .time-voice-btn:hover {
+      background: #d8eade;
+    }
+    .time-voice-btn.recording {
+      background: #ffebee;
+      color: #e53935;
+    }
+    .demand-input {
+      width: 100%;
+      min-height: 140px;
+      padding: 20px 16px;
+      font-size: 22px;
+      border: 2px solid #ddd;
+      border-radius: 12px;
+      outline: none;
+      margin-bottom: 20px;
+      resize: none;
+      line-height: 1.8;
+    }
+    .demand-input:focus {
+      border-color: #2c6f4d;
+      box-shadow: 0 0 0 3px rgba(44, 111, 77, 0.1);
+    }
+    .voice-btn {
+      width: 60px;
+      height: 60px;
+      background: #2c6f4d;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      font-size: 22px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease;
+    }
+    .voice-btn:hover {
+      transform: scale(1.05);
+    }
+    .voice-btn:active {
+      transform: scale(0.95);
+    }
+    .voice-btn.recording {
+      background: #e53935;
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+    .aux-option-group {
+      margin-bottom: 25px;
+    }
+    .aux-title {
+      font-size: 20px;
+      margin-bottom: 15px;
+      color: #555;
+      font-weight: 500;
+    }
+    .option-btn-group {
+      display: flex;
+      gap: 15px;
+    }
+    .option-btn {
+      flex: 1;
+      padding: 16px 12px;
+      border: 2px solid #ddd;
+      border-radius: 12px;
+      font-size: 20px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-btn.active {
+      border-color: #2c6f4d;
+      background: #e8f5e9;
+      color: #2c6f4d;
+      font-weight: 500;
+    }
+    .option-btn:hover:not(.active) {
+      border-color: #90c2a7;
+    }
+    .community-btn {
+      width: 100%;
+      height: 50px;
+      min-width: 80px;
+      background: #fff3e0;
+      color: #e65100;
+      border: 2px solid #ffb74d;
+      border-radius: 12px;
+      font-size: 20px;
+      cursor: pointer;
+      margin: 25px 0;
+      transition: all 0.2s ease;
+    }
+    .community-btn:hover {
+      background: #ffe0b2;
+    }
+    .submit-btn {
+      width: 100%;
+      height: 60px;
+      min-width: 100px;
+      background: #2c6f4d;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 22px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .submit-btn:hover {
+      background: #235c3d;
+    }
+    .submit-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* ========== 新增：数字人弹窗样式 ========== */
+    .digital-human-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.8);
+      z-index: 9999;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .digital-human-modal.active {
+      display: flex;
+    }
+    .digital-human-content {
+      background: white;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 30px 20px;
+      position: relative;
+    }
+    .close-modal-btn {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: #e53935;
+      color: white;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .digital-human-title {
+      font-size: 32px;
+      color: #2c6f4d;
+      text-align: center;
+      margin-bottom: 30px;
+      font-weight: bold;
+    }
+    .problem-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      margin-bottom: 30px;
+      /* 自动识别后隐藏问题选择列表 */
+      display: none;
+    }
+    .problem-item {
+      padding: 20px;
+      border: 2px solid #ddd;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 22px;
+    }
+    .problem-item:hover {
+      border-color: #2c6f4d;
+      background: #e8f5e9;
+    }
+    .problem-item.active {
+      border-color: #2c6f4d;
+      background: #e8f5e9;
+    }
+    .guide-content {
+      display: none;
+      margin-bottom: 30px;
+    }
+    .guide-content.active {
+      display: block;
+    }
+    .guide-step {
+      margin-bottom: 25px;
+      padding: 20px;
+      background: #f8f9fa;
+      border-radius: 12px;
+    }
+    .guide-step-title {
+      font-size: 24px;
+      color: #2c6f4d;
+      margin-bottom: 15px;
+      font-weight: bold;
+    }
+    .guide-step-desc {
+      font-size: 22px;
+      line-height: 1.8;
+      margin-bottom: 10px;
+    }
+    .guide-control-group {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    .guide-btn {
+      flex: 1;
+      padding: 16px;
+      border-radius: 12px;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .prev-step-btn {
+      background: #e0e0e0;
+      color: #555;
+    }
+    .next-step-btn {
+      background: #2c6f4d;
+      color: white;
+    }
+    .complete-guide-btn {
+      width: 100%;
+      padding: 20px;
+      border-radius: 12px;
+      border: none;
+      background: #2c6f4d;
+      color: white;
+      font-size: 22px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+    .play-voice-btn {
+      background: #fff3e0;
+      color: #e65100;
+      border: 2px solid #ffb74d;
+      margin-top: 10px;
+    }
+
+    /* 新增：志愿者资源不足提示框样式 */
+    .volunteer-tip-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
+      z-index: 10000;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .volunteer-tip-content {
+      background: white;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 450px;
+      padding: 40px 20px;
+      text-align: center;
+    }
+    .volunteer-tip-title {
+      font-size: 28px;
+      color: #e65100;
+      margin-bottom: 20px;
+      font-weight: bold;
+    }
+    .volunteer-tip-text {
+      font-size: 22px;
+      line-height: 1.8;
+      margin-bottom: 30px;
+      color: #333;
+    }
+    .volunteer-tip-btn-group {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+    }
+    .volunteer-tip-btn {
+      padding: 16px 30px;
+      border-radius: 12px;
+      border: none;
+      font-size: 22px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .use-digital-btn {
+      background: #2c6f4d;
+      color: white;
+    }
+    .wait-volunteer-btn {
+      background: #e0e0e0;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+  <button class="back-btn" onclick="goToIndex()" title="返回上一级">←</button>
+  <h1 class="page-title">需求发布</h1>
+
+  <!-- 步骤2：选服务类型 -->
+  <div class="step-container active" id="step2">
+    <h2 class="step-title">选择需要的服务</h2>
+    <div class="type-list">
+      <div class="type-item" onclick="selectType(this)">
+        <span class="type-icon">📱</span>
+        <span class="type-text">手机教学</span>
+      </div>
+      <div class="type-item" onclick="selectType(this)">
+        <span class="type-icon">🧹</span>
+        <span class="type-text">生活服务</span>
+      </div>
+      <div class="type-item" onclick="selectType(this)">
+        <span class="type-icon">🔧</span>
+        <span class="type-text">家电维修</span>
+      </div>
+      <div class="type-item" onclick="selectType(this)">
+        <span class="type-icon">❤️</span>
+        <span class="type-text">健康陪伴</span>
+      </div>
+    </div>
+    <div class="btn-group">
+      <button class="prev-btn" disabled>上一步</button>
+      <button class="next-btn" onclick="goToStep(3)">下一步</button>
+    </div>
+  </div>
+
+  <!-- 步骤3：约服务时间（新增上下午选择按钮） -->
+  <div class="step-container" id="step3">
+    <h2 class="step-title">选择服务时间</h2>
+    <!-- 日期选择 -->
+    <input type="date" id="datePicker" class="date-picker" placeholder="请选择服务日期">
+    
+    <!-- 新增：上/下午时段选择 -->
+    <div class="aux-option-group" style="margin-bottom: 20px;">
+      <div class="aux-title">服务时段</div>
+      <div class="option-btn-group">
+        <button class="option-btn active" id="periodAm" onclick="selectTimePeriod(this)">上午</button>
+        <button class="option-btn" id="periodPm" onclick="selectTimePeriod(this)">下午</button>
+      </div>
+    </div>
+    
+    <button class="time-voice-btn" id="timeVoiceBtn" onclick="voiceInputTime()">
+      🎤 语音说时间（例：下周三上午）
+    </button>
+    <div class="btn-group">
+      <button class="prev-btn" onclick="goToStep(2)">上一步</button>
+      <button class="next-btn" onclick="goToStep(4)">下一步</button>
+    </div>
+  </div>
+
+  <!-- 步骤4：说需求 -->
+  <div class="step-container" id="step4">
+    <h2 class="step-title">请说清楚您的需求</h2>
+    <textarea class="demand-input" id="demandInput" placeholder="比如：我想学用微信和子女视频通话，希望有人上门教我"></textarea>
+    <button class="voice-btn" id="demandVoiceBtn" style="margin: 0 auto 20px; display: block;" onclick="voiceInputDemand()">🎤</button>
+    
+    <!-- 方言选择 - 修改为粤语 -->
+    <div class="aux-option-group">
+      <div class="aux-title">方言选择</div>
+      <div class="option-btn-group">
+        <button class="option-btn active" onclick="selectOption(this)">普通话</button>
+        <button class="option-btn" onclick="selectOption(this)">粤语</button>
+      </div>
+    </div>
+
+    <!-- 紧急程度 -->
+    <div class="aux-option-group">
+      <div class="aux-title">紧急程度</div>
+      <div class="option-btn-group">
+        <button class="option-btn active" id="normalLevel" onclick="selectOption(this)">一般</button>
+        <button class="option-btn" id="urgentLevel" onclick="selectOption(this)">紧急</button>
+      </div>
+    </div>
+
+    <button class="community-btn" onclick="callCommunity()">📞 联系社区代发布</button>
+    <button class="submit-btn" onclick="submitDemand()">✅ 确认发布</button>
+    <div class="btn-group" style="margin-top: 20px;">
+      <button class="prev-btn" onclick="goToStep(3)">上一步</button>
+    </div>
+  </div>
+
+  <!-- ========== 新增：志愿者资源不足提示框 ========== -->
+  <div class="volunteer-tip-modal" id="volunteerTipModal">
+    <div class="volunteer-tip-content">
+      <div class="volunteer-tip-title">📢 温馨提示</div>
+      <div class="volunteer-tip-text">
+        目前需要帮助的老人较多，志愿者暂时无法及时响应您的需求。<br>
+        您可以先选择数字人助手获取即时指导，或等待志愿者后续联系您。
+      </div>
+      <div class="volunteer-tip-btn-group">
+        <button class="volunteer-tip-btn use-digital-btn" onclick="useDigitalHuman()">💡 选择数字人指导</button>
+        <button class="volunteer-tip-btn wait-volunteer-btn" onclick="waitVolunteer()">⌛ 等待志愿者</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 新增：数字人弹窗 ========== -->
+ <div class="digital-human-modal" id="digitalHumanModal">
+   <div class="digital-human-content">
+     <button class="close-modal-btn" onclick="closeDigitalHumanModal()">×</button>
+     <h2 class="digital-human-title">🤖 数字助手在线指导</h2>
+     
+     <!-- 问题选择列表（新增8个问题卡片） -->
+     <div class="problem-list" id="problemList">
+       <div class="problem-item" onclick="selectProblem('riceCooker')">电饭锅不通电</div>
+       <div class="problem-item" onclick="selectProblem('waterHeater')">热水器不出热水</div>
+       <div class="problem-item" onclick="selectProblem('television')">电视没信号</div>
+       <div class="problem-item" onclick="selectProblem('tapWater')">水龙头漏水</div>
+       <!-- 新增问题选择卡片 -->
+       <div class="problem-item" onclick="selectProblem('medicine')">忘记吃药/用药咨询</div>
+       <div class="problem-item" onclick="selectProblem('fall')">摔倒/行动不便</div>
+       <div class="problem-item" onclick="selectProblem('phone')">手机使用困难</div>
+       <div class="problem-item" onclick="selectProblem('payment')">缴费/支付问题</div>
+       <div class="problem-item" onclick="selectProblem('fraud')">防诈骗咨询</div>
+       <div class="problem-item" onclick="selectProblem('sleep')">睡眠不好</div>
+       <div class="problem-item" onclick="selectProblem('eating')">饮食/消化问题</div>
+       <div class="problem-item" onclick="selectProblem('bath')">洗澡安全/困难</div>
+       <div class="problem-item" onclick="selectProblem('other')">其他问题</div>
+     </div>
+ 
+     <!-- 原有：电饭锅指导内容 -->
+     <div class="guide-content" id="riceCookerGuide">
+       <div class="guide-step">
+         <div class="guide-step-title">步骤1：检查电源插头</div>
+         <div class="guide-step-desc">1. 请先确认电饭锅的电源插头是否插紧</div>
+         <div class="guide-step-desc">2. 可以拔下来重新插一次，确保插到位</div>
+         <div class="guide-step-desc">3. 检查插座是否有电（可以插其他电器试试）</div>
+         <button class="guide-btn play-voice-btn" onclick="speak('步骤1：请先确认电饭锅的电源插头是否插紧，可以拔下来重新插一次，确保插到位，检查插座是否有电，可以插其他电器试试')">🔊 语音播放</button>
+       </div>
+       <div class="guide-step">
+         <div class="guide-step-title">步骤2：检查电源线</div>
+         <div class="guide-step-desc">1. 查看电源线是否有破损、断裂的情况</div>
+         <div class="guide-step-desc">2. 如果电源线损坏，请不要继续使用</div>
+         <div class="guide-step-desc">3. 可以尝试更换一根完好的电源线</div>
+         <button class="guide-btn play-voice-btn" onclick="speak('步骤2：查看电源线是否有破损、断裂的情况，如果电源线损坏，请不要继续使用，可以尝试更换一根完好的电源线')">🔊 语音播放</button>
+       </div>
+       <div class="guide-step">
+         <div class="guide-step-title">步骤3：检查电饭锅开关</div>
+         <div class="guide-step-desc">1. 确认电饭锅的开关是否拨到正确位置</div>
+         <div class="guide-step-desc">2. 按下煮饭按钮，看是否能正常弹起</div>
+         <div class="guide-step-desc">3. 如果按钮卡住，可以轻轻拨动试试</div>
+         <button class="guide-btn play-voice-btn" onclick="speak('步骤3：确认电饭锅的开关是否拨到正确位置，按下煮饭按钮，看是否能正常弹起，如果按钮卡住，可以轻轻拨动试试')">🔊 语音播放</button>
+       </div>
+       <div class="guide-step">
+         <div class="guide-step-title">步骤4：检查内胆</div>
+         <div class="guide-step-desc">1. 取出内胆，检查底部是否有杂物</div>
+         <div class="guide-step-desc">2. 用干布擦干内胆底部的水分</div>
+         <div class="guide-step-desc">3. 确保内胆放置平稳，与加热盘完全接触</div>
+         <button class="guide-btn play-voice-btn" onclick="speak('步骤4：取出内胆，检查底部是否有杂物，用干布擦干内胆底部的水分，确保内胆放置平稳，与加热盘完全接触')">🔊 语音播放</button>
+       </div>
+       <div class="guide-control-group">
+         <button class="guide-btn prev-step-btn" onclick="prevGuideStep('riceCooker')">上一步</button>
+         <button class="guide-btn next-step-btn" onclick="nextGuideStep('riceCooker')">下一步</button>
+       </div>
+     </div>
+ 
+     <!-- 原有：热水器指导内容 -->
+     <div class="guide-content" id="waterHeaterGuide">
+       <div class="guide-step">
+         <div class="guide-step-title">步骤1：检查燃气/电源</div>
+         <div class="guide-step-desc">1. 燃气热水器：确认燃气阀门是否打开</div>
+         <div class="guide-step-desc">2. 电热水器：检查电源是否接通，插头是否插紧</div>
+         <div class="guide-step-desc">3. 查看热水器的电源指示灯是否亮起</div>
+         <button class="guide-btn play-voice-btn" onclick="speak('步骤1：燃气热水器请确认燃气阀门是否打开，电热水器请检查电源是否接通，插头是否插紧，查看热水器的电源指示灯是否亮起')">🔊 语音播放</button>
+       </div>
+       <div class="guide-step">
+         <div class="guide-step-title">步骤2：调节水温设置</div>
+         <div class="guide-step-desc">1. 确认水温调节旋钮是否调到合适温度</div>
+         <div class="guide-step-desc">2. 建议调至40-50摄氏度之间</div>
+         <div class="guide-step-desc">3. 检查冷水/热水开关是否切换正确</div>
+         <button class="guide-btn play-voice-btn" onclick="speak('步骤2：确认水温调节旋钮是否调到合适温度，建议调至40到50摄氏度之间，检查冷水热水开关是否切换正确')">🔊 语音播放</button>
+       </div>
+       <div class="guide-step">
+         <div class="guide-step-title">步骤3：检查水压</div>
+         <div class="guide-step-desc">1. 打开水龙头，确认冷水是否正常流出</div>
+         <div class="guide-step-desc">2. 水压过低会导致热水器无法启动</div>
+         <div class="guide-step-desc">3. 可以先打开其他水龙头，看水压是否正常</div>
+         <button class="guide-btn play-voice-btn" onclick="speak('步骤3：打开水龙头，确认冷水是否正常流出，水压过低会导致热水器无法启动，可以先打开其他水龙头，看水压是否正常')">🔊 语音播放</button>
+       </div>
+       <div class="guide-control-group">
+         <button class="guide-btn prev-step-btn" onclick="prevGuideStep('waterHeater')">上一步</button>
+         <button class="guide-btn next-step-btn" onclick="nextGuideStep('waterHeater')">下一步</button>
+       </div>
+     </div>
+ 
+     <!-- 原有：电视指导内容 -->
+     <div class="guide-content" id="televisionGuide">
+       <div class="guide-step">
+         <div class="guide-step-title">步骤1：检查电源</div>
+         <div class="guide-step-desc">1. 确认电视电源线是否插紧</div>
+         <div class="guide-step-desc">2. 按下电视电源键，看指示灯是否亮起</div>
+         <div class="guide-step-desc">3. 检查遥控器电池是否有电</div>
+         <button class="guide-btn play-voice-btn" onclick="speak('步骤1：确认电视电源线是否插紧，按下电视电源键，看指示灯是否亮起，检查遥控器电池是否有电')">🔊 语音播放</button>
+       </div>
+       <div class="guide-step">
+         <div class="guide-step-title">步骤2：切换信号源</div>
+         <div class="guide-step-desc">1. 按下遥控器上的"信号源"或"输入"按钮</div>
+         <div class="guide-step-desc">2. 依次尝试切换HDMI、AV、电视等选项</div>
+         <div class="guide-step-desc">3. 确认机顶盒是否开机并正常工作</div>
+         <button class="guide-btn play-voice-btn" onclick="speak('步骤2：按下遥控器上的信号源或输入按钮，依次尝试切换HDMI、AV、电视等选项，确认机顶盒是否开机并正常工作')">🔊 语音播放</button>
+       </div>
+       <div class="guide-step">
+         <div class="guide-step-title">步骤3：检查连接线</div>
+         <div class="guide-step-desc">1. 检查机顶盒与电视的连接线是否插紧</div>
+         <div class="guide-step-desc">2. 可以拔下来重新插一次</div>
+         <div class="guide-step-desc">3. 确认天线/网线是否连接正常</div>
+         <button class="guide-btn play-voice-btn" onclick="speak('步骤3：检查机顶盒与电视的连接线是否插紧，可以拔下来重新插一次，确认天线或网线是否连接正常')">🔊 语音播放</button>
+       </div>
+       <div class="guide-control-group">
+         <button class="guide-btn prev-step-btn" onclick="prevGuideStep('television')">上一步</button>
+         <button class="guide-btn next-step-btn" onclick="nextGuideStep('television')">下一步</button>
+       </div>
+     </div>
+ 
+     <!-- 原有：水龙头指导内容 -->
+     <div class="guide-content" id="tapWaterGuide">
+       <div class="guide-step">
+         <div class="guide-step-title">步骤1：关闭水源</div>
+         <div class="guide-step-desc">1. 找到水龙头下方的止水阀，顺时针旋转关闭</div>
+         <div class="guide-step-desc">2. 如果没有止水阀，联系物业关闭总水阀</div>
+         <div class="guide-step-desc">3. 确保水源完全关闭后再进行下一步</div>
+         <button class="guide-btn play-voice-btn" onclick="speak('步骤1：找到水龙头下方的止水阀，顺时针旋转关闭，如果没有止水阀，联系物业关闭总水阀，确保水源完全关闭后再进行下一步')">🔊 语音播放</button>
+       </div>
+       <div class="guide-step">
+         <div class="guide-step-title">步骤2：检查密封圈</div>
+         <div class="guide-step-desc">1. 用扳手轻轻拧开水龙头出水口</div>
+         <div class="guide-step-desc">2. 检查内部的密封圈是否老化、破损</div>
+         <div class="guide-step-desc">3. 如果密封圈损坏，更换新的密封圈</div>
+         <button class="guide-btn play-voice-btn" onclick="speak('步骤2：用扳手轻轻拧开水龙头出水口，检查内部的密封圈是否老化、破损，如果密封圈损坏，更换新的密封圈')">🔊 语音播放</button>
+       </div>
+       <div class="guide-step">
+         <div class="guide-step-title">步骤3：重新安装</div>
+         <div class="guide-step-desc">1. 将新的密封圈安装到位</div>
+         <div class="guide-step-desc">2. 逆时针旋转拧紧出水口</div>
+         <div class="guide-step-desc">3. 打开止水阀，检查是否还漏水</div>
+         <button class="guide-btn play-voice-btn" onclick="speak('步骤3：将新的密封圈安装到位，逆时针旋转拧紧出水口，打开止水阀，检查是否还漏水')">🔊 语音播放</button>
+       </div>
+       <div class="guide-control-group">
+         <button class="guide-btn prev-step-btn" onclick="prevGuideStep('tapWater')">上一步</button>
+         <button class="guide-btn next-step-btn" onclick="nextGuideStep('tapWater')">下一步</button>
+       </div>
+     </div>
+ 
+     <!-- 新增：用药指导内容 -->
+     <div class="guide-content" id="medicineGuide">
+       <div class="guide-step">
+         <div class="guide-step-title">步骤1：确认用药信息</div>
+         <div class="guide-step-desc">1. 查看药盒上的服用说明（早/中/晚、饭前/饭后）</div>
+         <div class="guide-step-desc">2. 确认每次服用的剂量（1片/2片、1粒/2粒）</div>
+         <div class="guide-step-desc">3. 检查药品是否在有效期内</div>
+         <button class="guide-btn play-voice-btn" onclick="speak('步骤1：查看药盒上的服用说明，分清早晚、饭前饭后，确认每次服用的剂量，检查药品是否在有效期内')">🔊 语音播放</button>
+       </div>
+       <div class="guide-step">
+         <div class="guide-step-title">步骤2：设置提醒方式</div>
+         <div class="guide-step-desc">1. 用手机设置服药闹钟（让家人帮忙）</div>
+         <div class="guide-step-desc">2. 准备分药盒，按天数提前装好药品</div>
+         <div class="guide-step-desc">3. 把药盒放在显眼位置（餐桌、床头）</div>
+         <button class="guide-btn play-voice-btn" onclick="speak('步骤2：可以让家人帮忙用手机设置服药闹钟，准备分药盒按天数提前装好药品，把药盒放在餐桌或床头等显眼位置')">🔊 语音播放</button>
+       </div>
+       <div class="guide-step">
+         <div class="guide-step-title">步骤3：紧急咨询</div>
+         <div class="guide-step-desc">1. 忘记吃药不要补吃双倍剂量</div>
+         <div class="guide-step-desc">2. 有疑问拨打社区医生电话：123456</div>
+         <div class="guide-step-desc">3. 出现不适立即联系家人或打120</div>
+         <button class="guide-btn play-voice-btn" onclick="speak('步骤3：忘记吃药不要补吃双倍剂量，有疑问拨打社区医生电话123456，出现不适立即联系家人或打120')">🔊 语音播放</button>
+       </div>
+       <div class="guide-control-group">
+         <button class="guide-btn prev-step-btn" onclick="prevGuideStep('medicine')">上一步</button>
+         <button class="guide-btn next-step-btn" onclick="nextGuideStep('medicine')">下一步</button>
+       </div>
+     </div>
+ 
+     <!-- 新增：摔倒/行动不便指导内容 -->
+     <div class="guide-content" id="fallGuide">
+       <div class="guide-step">
+         <div class="guide-step-title">步骤1：摔倒后紧急处理</div>
+         <div class="guide-step-desc">1. 不要立刻起身，先感受身体是否疼痛</div>
+         <div class="guide-step-desc">2. 若无法移动，大声呼救或按紧急呼叫器</div>
+         <div class="guide-step-desc">3. 有手机的话立即拨打家人/社区电话</div>
+         <button class="guide-btn play-voice-btn" onclick="speak('步骤1：摔倒后不要立刻起身，先感受身体是否疼痛，若无法移动，大声呼救或按紧急呼叫器，有手机的话立即拨打家人或社区电话')">🔊 语音播放</button>
+       </div>
+       <div class="guide-step">
+         <div class="guide-step-title">步骤2：日常防摔倒建议</div>
+         <div class="guide-step-desc">1. 地面保持干燥，铺防滑垫（浴室/厨房）</div>
+         <div class="guide-step-desc">2. 走路慢一点，必要时使用拐杖/助行器</div>
+         <div class="guide-step-desc">3. 夜间起夜打开小夜灯，穿防滑拖鞋</div>
+         <button class="guide-btn play-voice-btn" onclick="speak('步骤2：地面保持干燥，浴室和厨房铺防滑垫，走路慢一点，必要时使用拐杖或助行器，夜间起夜打开小夜灯，穿防滑拖鞋')">🔊 语音播放</button>
+       </div>
+       <div class="guide-control-group">
+         <button class="guide-btn prev-step-btn" onclick="prevGuideStep('fall')">上一步</button>
+         <button class="guide-btn next-step-btn" onclick="nextGuideStep('fall')">下一步</button>
+       </div>
+     </div>
+ 
+     <!-- 新增：手机使用指导内容 -->
+     <div class="guide-content" id="phoneGuide">
+       <div class="guide-step">
+         <div class="guide-step-title">步骤1：基础操作</div>
+         <div class="guide-step-desc">1. 接电话：滑动绿色按钮或按接听键</div>
+         <div class="guide-step-desc">2. 打电话：找到联系人列表，点击名字</div>
+         <div class="guide-step-desc">3. 调音量：按手机侧面的音量键（上大下小）</div>
+         <button class="guide-btn play-voice-btn" onclick="speak('步骤1：接电话滑动绿色按钮或按接听键，打电话找到联系人列表点击名字，调音量按手机侧面的音量键，上大下小')">🔊 语音播放</button>
+       </div>
+       <div class="guide-step">
+         <div class="guide-step-title">步骤2：扫码/微信使用</div>
+         <div class="guide-step-desc">1. 打开微信，点击右上角"+"号选"扫一扫"</div>
+         <div class="guide-step-desc">2. 把手机摄像头对准二维码，保持稳定</div>
+         <div class="guide-step-desc">3. 视频通话：找到家人微信，点击"+"号选"视频通话"</div>
+         <button class="guide-btn play-voice-btn" onclick="speak('步骤2：打开微信点击右上角加号选扫一扫，把手机摄像头对准二维码保持稳定，视频通话找到家人微信点击加号选视频通话')">🔊 语音播放</button>
+       </div>
+       <div class="guide-step">
+         <div class="guide-step-title">步骤3：充电/故障处理</div>
+         <div class="guide-step-desc">1. 充电：插好充电器，电量显示在右上角</div>
+         <div class="guide-step-desc">2. 字体调大：设置里找"显示"，选"字体大小"</div>
+         <div class="guide-step-desc">3. 没声音：检查是否开了静音，按音量键调大</div>
+         <button class="guide-btn play-voice-btn" onclick="speak('步骤3：充电插好充电器，电量显示在右上角，字体调大在设置里找显示选字体大小，没声音检查是否开了静音，按音量键调大')">🔊 语音播放</button>
+       </div>
+       <div class="guide-control-group">
+         <button class="guide-btn prev-step-btn" onclick="prevGuideStep('phone')">上一步</button>
+         <button class="guide-btn next-step-btn" onclick="nextGuideStep('phone')">下一步</button>
+       </div>
+     </div>
+ 
+     <!-- 新增：缴费/支付指导内容 -->
+     <div class="guide-content" id="paymentGuide">
+       <div class="guide-step">
+         <div class="guide-step-title">步骤1：线下缴费</div>
+         <div class="guide-step-desc">1. 带好缴费单/银行卡/现金到社区服务中心</div>
+         <div class="guide-step-desc">2. 告诉工作人员要交的费用（电费/水费/燃气费）</div>
+         <div class="guide-step-desc">3. 缴费后收好收据，核对金额是否正确</div>
+         <button class="guide-btn play-voice-btn" onclick="speak('步骤1：带好缴费单、银行卡或现金到社区服务中心，告诉工作人员要交的费用，缴费后收好收据核对金额是否正确')">🔊 语音播放</button>
+       </div>
+       <div class="guide-step">
+         <div class="guide-step-title">步骤2：线上缴费（家人协助）</div>
+         <div class="guide-step-desc">1. 让家人帮忙绑定银行卡到微信/支付宝</div>
+         <div class="guide-step-desc">2. 打开"生活缴费"，选择要交的费用类型</div>
+         <div class="guide-step-desc">3. 输入户号，核对信息后点击"立即缴费"</div>
+         <button class="guide-btn play-voice-btn" onclick="speak('步骤2：让家人帮忙绑定银行卡到微信或支付宝，打开生活缴费选择要交的费用类型，输入户号核对信息后点击立即缴费')">🔊 语音播放</button>
+       </div>
+       <div class="guide-control-group">
+         <button class="guide-btn prev-step-btn" onclick="prevGuideStep('payment')">上一步</button>
+         <button class="guide-btn next-step-btn" onclick="nextGuideStep('payment')">下一步</button>
+       </div>
+     </div>
+ 
+     <!-- 新增：防诈骗指导内容 -->
+     <div class="guide-content" id="fraudGuide">
+       <div class="guide-step">
+         <div class="guide-step-title">步骤1：识别诈骗电话/信息</div>
+         <div class="guide-step-desc">1. 陌生电话提"转账/汇款/验证码"都是诈骗</div>
+         <div class="guide-step-desc">2. 保健品"包治百病"、"中奖领钱"都是骗局</div>
+         <div class="guide-step-desc">3. 自称"警察/客服/快递"要银行卡信息别相信</div>
+         <button class="guide-btn play-voice-btn" onclick="speak('步骤1：陌生电话提转账、汇款、验证码都是诈骗，保健品包治百病、中奖领钱都是骗局，自称警察、客服、快递要银行卡信息别相信')">🔊 语音播放</button>
+       </div>
+       <div class="guide-step">
+         <div class="guide-step-title">步骤2：防诈骗应对方法</div>
+         <div class="guide-step-desc">1. 挂掉可疑电话，不回拨、不点击陌生链接</div>
+         <div class="guide-step-desc">2. 有疑问先联系家人/社区（电话：123456）</div>
+         <div class="guide-step-desc">3. 被骗立即打110，告诉警察详细情况</div>
+         <button class="guide-btn play-voice-btn" onclick="speak('步骤2：挂掉可疑电话，不回拨、不点击陌生链接，有疑问先联系家人或社区电话123456，被骗立即打110告诉警察详细情况')">🔊 语音播放</button>
+       </div>
+       <div class="guide-control-group">
+         <button class="guide-btn prev-step-btn" onclick="prevGuideStep('fraud')">上一步</button>
+         <button class="guide-btn next-step-btn" onclick="nextGuideStep('fraud')">下一步</button>
+       </div>
+     </div>
+ 
+     <!-- 新增：睡眠指导内容 -->
+     <div class="guide-content" id="sleepGuide">
+       <div class="guide-step">
+         <div class="guide-step-title">步骤1：睡前准备</div>
+         <div class="guide-step-desc">1. 睡前1小时不看手机/电视，保持环境安静</div>
+         <div class="guide-step-desc">2. 喝一杯温牛奶，不喝浓茶/咖啡</div>
+         <div class="guide-step-desc">3. 睡前用温水泡脚10-15分钟</div>
+         <button class="guide-btn play-voice-btn" onclick="speak('步骤1：睡前1小时不看手机和电视，保持环境安静，喝一杯温牛奶，不喝浓茶和咖啡，睡前用温水泡脚10到15分钟')">🔊 语音播放</button>
+       </div>
+       <div class="guide-step">
+         <div class="guide-step-title">步骤2：日常调整</div>
+         <div class="guide-step-desc">1. 白天适当活动（散步、晒太阳），别长时间卧床</div>
+         <div class="guide-step-desc">2. 起夜频繁：睡前少喝水，床头放夜灯</div>
+         <div class="guide-step-desc">3. 长期失眠联系社区医生，不要自行吃安眠药</div>
+         <button class="guide-btn play-voice-btn" onclick="speak('步骤2：白天适当散步、晒太阳，别长时间卧床，起夜频繁睡前少喝水，床头放夜灯，长期失眠联系社区医生，不要自行吃安眠药')">🔊 语音播放</button>
+       </div>
+       <div class="guide-control-group">
+         <button class="guide-btn prev-step-btn" onclick="prevGuideStep('sleep')">上一步</button>
+         <button class="guide-btn next-step-btn" onclick="nextGuideStep('sleep')">下一步</button>
+       </div>
+     </div>
+ 
+     <!-- 新增：饮食/消化指导内容 -->
+     <div class="guide-content" id="eatingGuide">
+       <div class="guide-step">
+         <div class="guide-step-title">步骤1：饮食建议</div>
+         <div class="guide-step-desc">1. 食物煮软煮烂，便于咀嚼和消化</div>
+         <div class="guide-step-desc">2. 少食多餐，不要一次吃太饱</div>
+         <div class="guide-step-desc">3. 多吃蔬菜水果，少吃油腻/辛辣食物</div>
+         <button class="guide-btn play-voice-btn" onclick="speak('步骤1：食物煮软煮烂便于咀嚼和消化，少食多餐不要一次吃太饱，多吃蔬菜水果少吃油腻和辛辣食物')">🔊 语音播放</button>
+       </div>
+       <div class="guide-step">
+         <div class="guide-step-title">步骤2：消化问题处理</div>
+         <div class="guide-step-desc">1. 便秘：多喝水，顺时针揉肚子，适当散步</div>
+         <div class="guide-step-desc">2. 没胃口：做清淡可口的饭菜，少量尝试</div>
+         <div class="guide-step-desc">3. 长期不适联系社区医生，不要乱吃胃药</div>
+         <button class="guide-btn play-voice-btn" onclick="speak('步骤2：便秘多喝水，顺时针揉肚子，适当散步，没胃口做清淡可口的饭菜少量尝试，长期不适联系社区医生不要乱吃胃药')">🔊 语音播放</button>
+       </div>
+       <div class="guide-control-group">
+         <button class="guide-btn prev-step-btn" onclick="prevGuideStep('eating')">上一步</button>
+         <button class="guide-btn next-step-btn" onclick="nextGuideStep('eating')">下一步</button>
+       </div>
+     </div>
+ 
+     <!-- 新增：洗澡指导内容 -->
+     <div class="guide-content" id="bathGuide">
+       <div class="guide-step">
+         <div class="guide-step-title">步骤1：洗澡前准备</div>
+         <div class="guide-step-desc">1. 提前打开浴霸/暖气，调节好室温</div>
+         <div class="guide-step-desc">2. 放好防滑垫，准备好洗澡用品（毛巾、沐浴露）</div>
+         <div class="guide-step-desc">3. 告诉家人要洗澡，不要锁浴室门</div>
+         <button class="guide-btn play-voice-btn" onclick="speak('步骤1：提前打开浴霸或暖气调节好室温，放好防滑垫，准备好毛巾和沐浴露，告诉家人要洗澡不要锁浴室门')">🔊 语音播放</button>
+       </div>
+       <div class="guide-step">
+         <div class="guide-step-title">步骤2：洗澡安全注意</div>
+         <div class="guide-step-desc">1. 水温调至38-40℃，先用手试水温</div>
+         <div class="guide-step-desc">2. 洗澡时间控制在10-15分钟，不要太久</div>
+         <div class="guide-step-desc">3. 起身慢一点，抓稳扶手，防止滑倒</div>
+         <button class="guide-btn play-voice-btn" onclick="speak('步骤2：水温调至38到40摄氏度，先用手试水温，洗澡时间控制在10到15分钟不要太久，起身慢一点抓稳扶手防止滑倒')">🔊 语音播放</button>
+       </div>
+       <div class="guide-control-group">
+         <button class="guide-btn prev-step-btn" onclick="prevGuideStep('bath')">上一步</button>
+         <button class="guide-btn next-step-btn" onclick="nextGuideStep('bath')">下一步</button>
+       </div>
+     </div>
+ 
+     <!-- 原有：其他问题指导内容 -->
+     <div class="guide-content" id="otherGuide">
+       <div class="guide-step">
+         <div class="guide-step-title">温馨提示</div>
+         <div class="guide-step-desc">1. 请您详细描述遇到的具体问题</div>
+         <div class="guide-step-desc">2. 我们的志愿者会尽快与您联系</div>
+         <div class="guide-step-desc">3. 在等待期间，请注意安全，不要自行拆卸电器</div>
+         <button class="guide-btn play-voice-btn" onclick="speak('温馨提示：请您详细描述遇到的具体问题，我们的志愿者会尽快与您联系，在等待期间，请注意安全，不要自行拆卸电器')">🔊 语音播放</button>
+       </div>
+     </div>
+ 
+     <button class="complete-guide-btn" onclick="completeGuide()">✅ 完成指导，继续发布需求</button>
+   </div>
+ </div>
+
+  <script>
+    // 全局变量：替换原生识别器为音频录制器
+    let timeAudioRecorder = null;
+    let demandAudioRecorder = null;
+    let isTimeRecording = false;
+    let isDemandRecording = false;
+    // 新增：当前选择的语言类型（默认普通话）
+    let currentLanguage = 'mandarin';
+    // ========== 新增：数字人相关全局变量 ==========
+    let currentProblem = '';
+    let currentStepIndex = 0;
+    let guideSteps = {
+      // 原有家电问题
+      riceCooker: 4,
+      waterHeater: 3,
+      television: 3,
+      tapWater: 3,
+      // 新增问题步骤数
+      medicine: 3,
+      fall: 2,
+      phone: 3,
+      payment: 2,
+      fraud: 2,
+      sleep: 2,
+      eating: 2,
+      bath: 2,
+      other: 1
+    };
+    // 新增：发布次数计数器（使用localStorage持久化，页面刷新不丢失）
+    let publishCount = parseInt(localStorage.getItem('publishCount')) || 0;
+
+    // 基础功能 - 修复跳转问题
+    function goToIndex() {
+      window.location.href = 'old1.html';
+    }
+
+    // 初始化今日日期 + 上午时段
+    function setTodayDate() {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      document.getElementById('datePicker').value = `${yyyy}-${mm}-${dd}`;
+      // 重置时段为上午
+      document.getElementById('periodAm').classList.add('active');
+      document.getElementById('periodPm').classList.remove('active');
+    }
+
+    // ====================== 新增：分批转换Base64（解决手机端栈溢出） ======================
+    function uint8ToBase64(uint8Array) {
+      let binary = '';
+      const chunkSize = 1024; // 分批处理，避免大数组导致栈溢出
+      for (let i = 0; i < uint8Array.length; i += chunkSize) {
+        const chunk = uint8Array.subarray(i, i + chunkSize);
+        binary += String.fromCharCode.apply(null, chunk);
+      }
+      return btoa(binary);
+    }
+
+    // ====================== 新增：检测麦克风权限 ======================
+    async function checkMicrophonePermission() {
+      try {
+        if (navigator.permissions && navigator.permissions.query) {
+          const status = await navigator.permissions.query({ name: 'microphone' });
+          if (status.state === 'denied') {
+            throw new Error('麦克风权限已被拒绝，请在系统设置中开启');
+          }
+        }
+        return true;
+      } catch (error) {
+        console.warn('权限检测失败，继续尝试采集：', error);
+        return true;
+      }
+    }
+
+    // ====================== 新增：音频采集（适配手机端） ======================
+    async function captureAudio() {
+      await checkMicrophonePermission();
+      
+      const audioConstraints = {
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+          channelCount: 1,
+          sampleRate: 16000,
+          sampleSize: 16
+        }
+      };
+
+      const stream = await navigator.mediaDevices.getUserMedia(audioConstraints);
+
+      let mimeType = 'audio/webm;codecs=opus';
+      if (!MediaRecorder.isTypeSupported(mimeType)) {
+        mimeType = 'audio/mp4;codecs=mp4a.40.2';
+        if (!MediaRecorder.isTypeSupported(mimeType)) {
+          mimeType = 'audio/wav';
+        }
+      }
+
+      const mediaRecorder = new MediaRecorder(stream, { mimeType });
+      const audioChunks = [];
+
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data.size > 0) {
+          audioChunks.push(e.data);
+        }
+      };
+
+      mediaRecorder.start(500);
+
+      const stop = async () => {
+        return new Promise((resolve, reject) => {
+          if (!mediaRecorder) {
+            reject(new Error('未在录音状态'));
+            return;
+          }
+
+          mediaRecorder.onstop = async () => {
+            try {
+              stream.getTracks().forEach(track => track.stop());
+
+              if (audioChunks.length === 0) {
+                reject(new Error('未采集到任何音频数据，请靠近麦克风重试'));
+                return;
+              }
+
+              const audioBlob = new Blob(audioChunks, { type: mimeType });
+              let audioContext;
+              try {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+              } catch (error) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+              }
+
+              const arrayBuffer = await audioBlob.arrayBuffer();
+              const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
+              const channelData = audioBuffer.getChannelData(0);
+              const int16Array = new Int16Array(channelData.length);
+              for (let i = 0; i < channelData.length; i++) {
+                const sample = Math.max(-1, Math.min(1, channelData[i]));
+                int16Array[i] = sample < 0 ? sample * 0x8000 : sample * 0x7fff;
+              }
+
+              // 分批转换Base64
+              const byteArray = new Uint8Array(int16Array.buffer);
+              const base64 = uint8ToBase64(byteArray);
+              resolve(base64);
+            } catch (error) {
+              reject(new Error('音频格式转换失败：' + error.message));
+            }
+          };
+
+          mediaRecorder.stop();
+        });
+      };
+
+      return { stop, mediaRecorder };
+    }
+
+    // ====================== 修改：调用百度语音API识别（支持粤语） ======================
+    async function recognizeVoice(audioBase64) {
+      try {
+        // 你的阿里云后端地址
+        const backendUrl = 'http://118.31.245.176:3000/api/voice/recognize';
+
+        const response = await fetch(backendUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          // 新增：传递语言类型参数
+          body: JSON.stringify({ 
+            audioBase64: audioBase64,
+            language: currentLanguage // mandarin（普通话） / cantonese（粤语）
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error(`后端接口返回错误：${response.status}`);
+        }
+
+        const result = await response.json();
+        if (result.code === 0) {
+          return result.result;
+        } else {
+          throw new Error(result.msg || '识别失败');
+        }
+      } catch (error) {
+        console.error('调用百度语音API失败：', error);
+        throw error;
+      }
+    }
+
+    // 页面加载时初始化
+    window.onload = function() {
+      setTodayDate();
+    }
+
+    // 修复步骤跳转逻辑：移除smooth滚动，确保精准跳转
+    function goToStep(targetStep) {
+      // 先隐藏所有步骤
+      document.querySelectorAll('.step-container').forEach(step => {
+        step.classList.remove('active');
+      });
+      // 显示目标步骤
+      const targetEl = document.getElementById(`step${targetStep}`);
+      if (targetEl) {
+        targetEl.classList.add('active');
+        // 简单滚动到顶部（无动画，避免卡顿）
+        window.scrollTo(0, targetEl.offsetTop - 20);
+      }
+    }
+
+    function selectType(item) {
+      document.querySelectorAll('.type-item').forEach(el => el.classList.remove('active'));
+      item.classList.add('active');
+    }
+
+    // ====================== 修改：选择选项（新增语言类型切换） ======================
+    function selectOption(btn) {
+      const parentGroup = btn.closest('.option-btn-group');
+      parentGroup.querySelectorAll('.option-btn').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+      
+      // 判断是否是方言选择组
+      const dialectGroup = parentGroup.closest('.aux-option-group');
+      if (dialectGroup && dialectGroup.querySelector('.aux-title').innerText === '方言选择') {
+        // 更新当前语言类型
+        if (btn.innerText === '普通话') {
+          currentLanguage = 'mandarin';
+          speak('已切换为普通话识别');
+        } else if (btn.innerText === '粤语') {
+          currentLanguage = 'cantonese';
+          speak('已切换为粤语识别');
+        }
+      }
+    }
+
+    function selectTimePeriod(btn) {
+      const parentGroup = btn.closest('.option-btn-group');
+      parentGroup.querySelectorAll('.option-btn').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    // ====================== 核心修改：联系社区代发布函数 ======================
+    function callCommunity() {
+      // 可自定义修改社区联系电话
+      const communityPhone = '1234567890';
+      
+      // 判断是否为移动设备（手机/平板）
+      if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+        // 手机端直接跳转到拨号界面
+        window.location.href = `tel:${communityPhone}`;
+        // 语音播报提示（适老化设计）
+        speak(`正在为您拨打社区助老专员电话：${communityPhone}`);
+      } else {
+        // PC端弹出提示（无法直接拨号）
+        alert(`📞 社区助老专员电话：${communityPhone}\n手机端点击此按钮可直接跳转到拨号界面`);
+      }
+    }
+
+    // ====================== 新增：关键词检测函数 ======================
+    function detectProblemByKeywords(text) {
+      if (!text || text.trim() === '') return 'other';
+      
+      // 统一转为小写，去除空格
+      const cleanText = text.toLowerCase().replace(/\s+/g, '');
+      
+      // 关键词库
+      const keywordMap = {
+        riceCooker: ['电饭锅', '电饭煲', '煮饭', '不通电', '不加热', '跳闸'],
+        waterHeater: ['热水器', '不出热水', '没热水', '水温低', '燃气热水器', '电热水器'],
+        television: ['电视', '没信号', '黑屏', '没图像', '遥控器', '机顶盒'],
+        tapWater: ['水龙头', '漏水', '滴水', '止水阀', '密封圈', '水管'],
+		medicine: ['吃药', '忘记吃药', '用药', '药怎么吃', '服药', '剂量', '有效期'],
+		fall: ['摔倒', '走路不稳', '行动不便', '拐杖', '助行器', '滑倒', '起不来'],
+		phone: ['手机', '扫码', '微信', '视频通话', '音量', '充电', '字体', '静音', '没声音'],
+		payment: ['缴费', '电费', '水费', '燃气费', '支付', '转账', '户号', '生活缴费'],
+		fraud: ['诈骗', '陌生电话', '转账', '汇款', '验证码', '中奖', '保健品', '警察', '客服'],
+		sleep: ['睡眠', '失眠', '睡不着', '起夜', '夜灯', '安眠药'],
+		eating: ['吃饭', '饮食', '消化', '便秘', '没胃口', '胃药', '蔬菜水果', '油腻'],
+		bath: ['洗澡', '防滑垫', '浴霸', '水温', '浴室', '滑倒', '安全']
+      };
+      
+      // 匹配关键词
+      for (const [problemType, keywords] of Object.entries(keywordMap)) {
+        for (const keyword of keywords) {
+          if (cleanText.includes(keyword.toLowerCase())) {
+            return problemType;
+          }
+        }
+      }
+      
+      // 无匹配返回其他
+      return 'other';
+    }
+
+    // ====================== 核心修改：提交需求函数（实现发布次数循环逻辑） ======================
+    function submitDemand() {
+     
+      publishCount++;
+      
+      localStorage.setItem('publishCount', publishCount);
+      
+      
+      const cyclePosition = publishCount % 4 === 0 ? 4 : publishCount % 4;
+      
+      // 判断是否需要显示数字人提示框
+      const needShowDigitalHuman = cyclePosition === 2 || cyclePosition === 3;
+      
+      if (needShowDigitalHuman) {
+        // 显示志愿者资源不足提示框
+        document.getElementById('volunteerTipModal').style.display = 'flex';
+        // 发布提示
+        const tipText = currentLanguage === 'cantonese' ? 
+          '目前需要帮助的老人较多，志愿者暂时无法及时响应，您可以选择数字人指导或等待志愿者' : 
+          '目前需要帮助的老人较多，志愿者暂时无法及时响应，您可以选择数字人指导或等待志愿者';
+        speak(tipText);
+      } else {
+        // 直接发布成功
+        alert('🎉 需求发布成功！\n志愿者会尽快联系您，请保持电话畅通。');
+        // 发布提示
+        const successText = currentLanguage === 'cantonese' ? 
+          '您的需求已发布成功，志愿者会尽快联系您' : 
+          '您的需求已发布成功，志愿者会尽快联系您';
+        speak(successText);
+      }
+    }
+
+    // ====================== 新增：选择数字人指导 ======================
+    function useDigitalHuman() {
+      // 关闭提示框
+      document.getElementById('volunteerTipModal').style.display = 'none';
+      // 获取需求文本
+      const demandText = document.getElementById('demandInput').value;
+      // 自动检测关键词并打开数字人
+      const detectedProblem = detectProblemByKeywords(demandText);
+      openDigitalHumanModal();
+      selectProblem(detectedProblem);
+      // 语音提示
+      const tipText = currentLanguage === 'cantonese' ? 
+        '已为您打开数字人助手，现在为您提供即时指导' : 
+        '已为您打开数字人助手，现在为您提供即时指导';
+      speak(tipText);
+    }
+
+    // ====================== 新增：等待志愿者 ======================
+    function waitVolunteer() {
+      // 关闭提示框
+      document.getElementById('volunteerTipModal').style.display = 'none';
+      // 发布需求并提示等待
+      alert('🎉 您的需求已发布！\n目前志愿者资源紧张，我们会按需求紧急程度安排，请注意接听电话。');
+      // 语音提示
+      const tipText = currentLanguage === 'cantonese' ? 
+        '您的需求已发布，志愿者会尽快联系您，请耐心等待' : 
+        '您的需求已发布，志愿者会尽快联系您，请耐心等待';
+      speak(tipText);
+    }
+
+    // ========== 新增：数字人弹窗控制函数 ==========
+    function openDigitalHumanModal() {
+      // 重置所有状态
+      currentProblem = '';
+      currentStepIndex = 0;
+      // 隐藏所有指导内容
+      document.querySelectorAll('.guide-content').forEach(el => {
+        el.classList.remove('active');
+      });
+      // 取消所有问题选中状态
+      document.querySelectorAll('.problem-item').forEach(el => {
+        el.classList.remove('active');
+      });
+      // 显示弹窗
+      document.getElementById('digitalHumanModal').classList.add('active');
+    }
+
+    function closeDigitalHumanModal() {
+      document.getElementById('digitalHumanModal').classList.remove('active');
+    }
+
+    // 选择问题类型
+    // 选择问题类型
+    function selectProblem(problemType) {
+      // 取消所有问题选中状态
+      document.querySelectorAll('.problem-item').forEach(el => {
+        el.classList.remove('active');
+      });
+      
+      // 自动选中对应的问题卡片（无论手动/自动调用）
+      const allProblemItems = document.querySelectorAll('.problem-item');
+      allProblemItems.forEach(item => {
+        if (item.getAttribute('onclick').includes(`selectProblem('${problemType}')`)) {
+          item.classList.add('active');
+        }
+      });
+      
+      currentProblem = problemType;
+      currentStepIndex = 0;
+      
+      // 隐藏所有指导内容
+      document.querySelectorAll('.guide-content').forEach(el => {
+        el.classList.remove('active');
+      });
+      // 显示对应指导内容
+      const guideId = `${problemType}Guide`;
+      document.getElementById(guideId).classList.add('active');
+      
+      // 语音提示
+      const problemNames = {
+        riceCooker: '电饭锅不通电',
+        waterHeater: '热水器不出热水',
+        television: '电视没信号',
+        tapWater: '水龙头漏水',
+        medicine: '忘记吃药/用药咨询',
+        fall: '摔倒/行动不便',
+        phone: '手机使用困难',
+        payment: '缴费/支付问题',
+        fraud: '防诈骗咨询',
+        sleep: '睡眠不好',
+        eating: '饮食/消化问题',
+        bath: '洗澡安全/困难',
+        other: '其他问题'
+      };
+      speak(`已为您选择${problemNames[problemType]}的指导方案，现在开始第一步`);
+      
+      // 显示第一步，隐藏其他步骤
+      showCurrentStep();
+    }
+
+    // 显示当前步骤
+    function showCurrentStep() {
+      if (!currentProblem) return;
+      
+      const guideId = `${currentProblem}Guide`;
+      const guideContent = document.getElementById(guideId);
+      const steps = guideContent.querySelectorAll('.guide-step');
+      
+      // 隐藏所有步骤
+      steps.forEach((step, index) => {
+        if (index === currentStepIndex) {
+          step.style.display = 'block';
+        } else {
+          step.style.display = 'none';
+        }
+      });
+      
+      // 控制上一步/下一步按钮状态
+      const prevBtn = guideContent.querySelector('.prev-step-btn');
+      const nextBtn = guideContent.querySelector('.next-step-btn');
+      
+      if (prevBtn) {
+        prevBtn.disabled = currentStepIndex === 0;
+        prevBtn.style.opacity = currentStepIndex === 0 ? '0.5' : '1';
+      }
+      
+      if (nextBtn) {
+        const totalSteps = guideSteps[currentProblem];
+        nextBtn.disabled = currentStepIndex >= totalSteps - 1;
+        nextBtn.style.opacity = currentStepIndex >= totalSteps - 1 ? '0.5' : '1';
+      }
+    }
+
+    // 上一步
+    function prevGuideStep(problemType) {
+      if (currentStepIndex > 0) {
+        currentStepIndex--;
+        showCurrentStep();
+        speak(`现在是第${currentStepIndex + 1}步`);
+      }
+    }
+
+    // 下一步
+    function nextGuideStep(problemType) {
+      const totalSteps = guideSteps[currentProblem];
+      if (currentStepIndex < totalSteps - 1) {
+        currentStepIndex++;
+        showCurrentStep();
+        speak(`现在是第${currentStepIndex + 1}步`);
+      }
+    }
+
+    // 完成指导，继续发布需求
+    function completeGuide() {
+      closeDigitalHumanModal();
+      // 完成指导后发布需求
+      alert('🎉 数字指导已完成，您的紧急需求已发布！\n志愿者会尽快联系您，请保持电话畅通。');
+    }
+
+    // 语音播报函数（优化播报时机）
+    function speak(text, callback) {
+      if (!('speechSynthesis' in window)) {
+        callback && callback();
+        return;
+      }
+      speechSynthesis.cancel(); // 取消之前的播报
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = currentLanguage === 'cantonese' ? 'zh-HK' : 'zh-CN'; // 适配粤语
+      utter.rate = 0.9; // 语速适配老人
+      utter.volume = 1;
+      utter.pitch = 1.1;
+      utter.onend = function() {
+        setTimeout(() => {
+          callback && callback();
+        }, 200);
+      };
+      speechSynthesis.speak(utter);
+    }
+
+    // ====================== 修改：语音输入时间（替换为百度API） ======================
+    async function voiceInputTime() {
+      // 1. 停止之前的录音
+      if (timeAudioRecorder) {
+        try {
+          timeAudioRecorder.mediaRecorder.stop();
+        } catch (e) {}
+        timeAudioRecorder = null;
+      }
+      isTimeRecording = false;
+
+      // 2. 重置为今日日期+上午时段
+      setTodayDate();
+
+      // 3. 按钮状态变化
+      const voiceBtn = document.getElementById('timeVoiceBtn');
+      if (voiceBtn.classList.contains('recording')) {
+        voiceBtn.classList.remove('recording');
+        voiceBtn.innerHTML = '🎤 语音说时间（例：下周三上午）';
+        speak('已取消录音');
+        return;
+      }
+
+      voiceBtn.classList.add('recording');
+      voiceBtn.innerHTML = '🎙️ 正在识别...';
+
+      // 4. 检查浏览器支持
+      if (!navigator.mediaDevices || !MediaRecorder) {
+        alert('❌ 当前浏览器不支持语音录制，请使用最新版浏览器或APP');
+        voiceBtn.classList.remove('recording');
+        voiceBtn.innerHTML = '🎤 语音说时间（例：下周三上午）';
+        return;
+      }
+
+      // 5. 播报提示语（根据语言类型调整）
+      const promptText = currentLanguage === 'cantonese' ? '请讲出服务时间' : '请说出服务时间';
+      speak(promptText, async function() {
+        try {
+          // 6. 开始音频采集
+          const { stop, mediaRecorder } = await captureAudio();
+          timeAudioRecorder = { stop, mediaRecorder };
+          isTimeRecording = true;
+
+          // 7. 5秒超时控制
+          const recognitionTimer = setTimeout(async () => {
+            if (!isTimeRecording) return;
+            
+            try {
+              const audioBase64 = await stop();
+              // 调用百度语音API识别
+              const timeText = await recognizeVoice(audioBase64);
+              processTimeResult(timeText);
+            } catch (error) {
+              const errorText = currentLanguage === 'cantonese' ? '识别超时，请重新尝试' : '识别超时，请重新尝试';
+              speak(errorText);
+              console.error('时间识别超时：', error);
+            } finally {
+              voiceBtn.classList.remove('recording');
+              voiceBtn.innerHTML = '🎤 语音说时间（例：下周三上午）';
+              timeAudioRecorder = null;
+              isTimeRecording = false;
+            }
+          }, 5000);
+
+          // 监听录音结束（主动停止）
+          mediaRecorder.onstop = async () => {
+            clearTimeout(recognitionTimer);
+            if (!isTimeRecording) return;
+
+            try {
+              const audioBase64 = await stop();
+              // 调用百度语音API识别
+              const timeText = await recognizeVoice(audioBase64);
+              processTimeResult(timeText);
+            } catch (error) {
+              let msg = currentLanguage === 'cantonese' ? '未识别到服务时间' : '未识别到服务时间';
+              if (error.message.includes('denied')) msg = currentLanguage === 'cantonese' ? '麦克风权限被拒绝，请允许访问' : '麦克风权限被拒绝，请允许访问';
+              speak(msg);
+              console.error('时间识别失败：', error);
+            } finally {
+              voiceBtn.classList.remove('recording');
+              voiceBtn.innerHTML = '🎤 语音说时间（例：下周三上午）';
+              timeAudioRecorder = null;
+              isTimeRecording = false;
+            }
+          };
+
+        } catch (error) {
+          voiceBtn.classList.remove('recording');
+          voiceBtn.innerHTML = '🎤 语音说时间（例：下周三上午）';
+          let msg = currentLanguage === 'cantonese' ? '无法启动录音' : '无法启动录音';
+          if (error.message.includes('denied')) msg = currentLanguage === 'cantonese' ? '麦克风权限被拒绝，请在设置中开启' : '麦克风权限被拒绝，请在设置中开启';
+          speak(msg);
+          console.error('启动时间录音失败：', error);
+        }
+      });
+    }
+
+    // 时间识别结果处理（保留原有逻辑）
+    function processTimeResult(timeText) {
+      if (!timeText) {
+        const tipText = currentLanguage === 'cantonese' ? '未识别到有效时间' : '未识别到有效时间';
+        speak(tipText);
+        return;
+      }
+
+      const cleanText = timeText.trim().replace(/\s+/g, '');
+      console.log('百度API识别到时间：', cleanText);
+
+      const today = new Date();
+      let targetDate = new Date(today); // 默认今天
+
+      // 处理相对日期
+      if (/今天/.test(cleanText)) {
+        // 保持 today
+      } else if (/明天/.test(cleanText)) {
+        targetDate.setDate(today.getDate() + 1);
+      } else if (/后天/.test(cleanText)) {
+        targetDate.setDate(today.getDate() + 2);
+      } else if (/大后天/.test(cleanText)) {
+        targetDate.setDate(today.getDate() + 3);
+      } else {
+        // 处理“下周X”
+        const weekdayMap = {
+          '一': 1, '二': 2, '三': 3, '四': 4,
+          '五': 5, '六': 6, '日': 7, '天': 7
+        };
+
+        for (const [cn, num] of Object.entries(weekdayMap)) {
+          if (new RegExp(`下周${cn}`).test(cleanText)) {
+            const currentDay = (today.getDay() === 0 ? 7 : today.getDay()); // 周日=7
+            let daysToAdd = num - currentDay + 7;
+            if (num <= currentDay) daysToAdd += 7;
+            targetDate = new Date(today.getTime() + daysToAdd * 24 * 60 * 60 * 1000);
+            break;
+          }
+        }
+      }
+
+      // 格式化日期
+      const yyyy = targetDate.getFullYear();
+      const mm = String(targetDate.getMonth() + 1).padStart(2, '0');
+      const dd = String(targetDate.getDate()).padStart(2, '0');
+      document.getElementById('datePicker').value = `${yyyy}-${mm}-${dd}`;
+
+      // 判断上/下午
+      const isAfternoon = /下午|午后|晌午|晚上|傍晚|下午好/.test(cleanText);
+      const isMorning = /上午|早上|早晨|清早|早间/.test(cleanText);
+
+      if (isAfternoon) {
+        selectTimePeriod(document.getElementById('periodPm'));
+        const speakText = currentLanguage === 'cantonese' ? `已识别：${yyyy}年${mm}月${dd}日 下午` : `已识别：${yyyy}年${mm}月${dd}日 下午`;
+        speak(speakText);
+      } else if (isMorning || !isAfternoon) {
+        selectTimePeriod(document.getElementById('periodAm'));
+        const speakText = currentLanguage === 'cantonese' ? `已识别：${yyyy}年${mm}月${dd}日 上午` : `已识别：${yyyy}年${mm}月${dd}日 上午`;
+        speak(speakText);
+      }
+    }
+
+    // ====================== 修改：语音输入需求（替换为百度API） ======================
+    async function voiceInputDemand() {
+      // 1. 停止之前的录音
+      if (demandAudioRecorder) {
+        try {
+          demandAudioRecorder.mediaRecorder.stop();
+        } catch (e) {}
+        demandAudioRecorder = null;
+      }
+      isDemandRecording = false;
+
+      // 2. 按钮状态变化
+      const voiceBtn = document.getElementById('demandVoiceBtn');
+      if (voiceBtn.classList.contains('recording')) {
+        voiceBtn.classList.remove('recording');
+        speak('已取消录音');
+        return;
+      }
+
+      voiceBtn.classList.add('recording');
+
+      // 3. 检查浏览器支持
+      if (!navigator.mediaDevices || !MediaRecorder) {
+        const alertText = currentLanguage === 'cantonese' ? '当前浏览器不支持语音录制，请使用最新版浏览器或APP' : '当前浏览器不支持语音录制，请使用最新版浏览器或APP';
+        alert(`❌ ${alertText}`);
+        voiceBtn.classList.remove('recording');
+        return;
+      }
+
+      // 4. 播报提示语（根据语言类型调整）
+      const promptText = currentLanguage === 'cantonese' ? '请讲出您的需求' : '请说出您的需求';
+      speak(promptText, async function() {
+        try {
+          // 5. 开始音频采集
+          const { stop, mediaRecorder } = await captureAudio();
+          demandAudioRecorder = { stop, mediaRecorder };
+          isDemandRecording = true;
+
+          // 6. 5秒超时控制
+          const recognitionTimer = setTimeout(async () => {
+            if (!isDemandRecording) return;
+            
+            try {
+              const audioBase64 = await stop();
+              // 调用百度语音API识别
+              const demandText = await recognizeVoice(audioBase64);
+              processDemandResult(demandText);
+            } catch (error) {
+              const errorText = currentLanguage === 'cantonese' ? '识别超时，请重新尝试' : '识别超时，请重新尝试';
+              speak(errorText);
+              console.error('需求识别超时：', error);
+            } finally {
+              voiceBtn.classList.remove('recording');
+              demandAudioRecorder = null;
+              isDemandRecording = false;
+            }
+          }, 5000);
+
+          // 监听录音结束（主动停止）
+          mediaRecorder.onstop = async () => {
+            clearTimeout(recognitionTimer);
+            if (!isDemandRecording) return;
+
+            try {
+              const audioBase64 = await stop();
+              // 调用百度语音API识别
+              const demandText = await recognizeVoice(audioBase64);
+              processDemandResult(demandText);
+            } catch (error) {
+              let msg = currentLanguage === 'cantonese' ? '未识别到您的需求' : '未识别到您的需求';
+              if (error.message.includes('denied')) msg = currentLanguage === 'cantonese' ? '麦克风权限被拒绝，请允许访问' : '麦克风权限被拒绝，请允许访问';
+              speak(msg);
+              console.error('需求识别失败：', error);
+            } finally {
+              voiceBtn.classList.remove('recording');
+              demandAudioRecorder = null;
+              isDemandRecording = false;
+            }
+          };
+
+        } catch (error) {
+          voiceBtn.classList.remove('recording');
+          let msg = currentLanguage === 'cantonese' ? '无法启动录音' : '无法启动录音';
+          if (error.message.includes('denied')) msg = currentLanguage === 'cantonese' ? '麦克风权限被拒绝，请在设置中开启' : '麦克风权限被拒绝，请在设置中开启';
+          speak(msg);
+          console.error('启动需求录音失败：', error);
+        }
+      });
+    }
+
+    // 需求识别结果处理（保留原有逻辑）
+    function processDemandResult(demandText) {
+      const inputEl = document.getElementById('demandInput');
+      if (demandText && demandText.trim()) {
+        inputEl.value = demandText.trim();
+        const speakText = currentLanguage === 'cantonese' ? `已识别您的需求：${demandText.trim()}` : `已识别您的需求：${demandText.trim()}`;
+        speak(speakText);
+      } else {
+        const tipText = currentLanguage === 'cantonese' ? '未识别到需求，请手动输入' : '未识别到需求，请手动输入';
+        inputEl.value = tipText;
+        speak(tipText);
+      }
+    }
+  </script>
+</body>
+</html>

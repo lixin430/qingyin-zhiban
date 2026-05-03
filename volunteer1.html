@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智伴晚晴 · 青年助老驿站 - 志愿者端</title>
+    <style>
+        /* ============= 全局重置与变量 ============= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-green: #29b67d;
+            --primary-orange: #ff7043;
+            --text-main: #333333;
+            --text-light: #666666;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --border-color: #e0e0e0;
+            --shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 8px 16px rgba(0, 0, 0, 0.12);
+            --font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: 2rem;
+            position: relative;
+            padding-top: calc(20px + env(safe-area-inset-top));
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #fff;
+            color: #2e7d32;
+            border: 2px solid #2e7d32;
+            font-size: 24px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 998;
+            box-shadow: 0 3px 8px rgba(46, 125, 50, 0.2);
+            transition: all 0.3s ease;
+        }
+        .back-btn:hover {
+            background: #2e7d32;
+            color: #fff;
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 320px) {
+            .back-btn {
+                width: 55px;
+                height: 55px;
+                font-size: 22px;
+                top: 15px;
+                left: 15px;
+            }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        /* ============= 顶部导航栏：强制一行 ============= */
+        .navbar {
+            background-color: var(--card-bg);
+            box-shadow: var(--shadow);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-list {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            list-style: none;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .nav-item a {
+            text-decoration: none;
+            color: var(--text-main);
+            font-size: 1rem;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .nav-item a:hover {
+            color: var(--primary-green);
+        }
+
+        /* ============= Banner轮播核心样式（合并并修复冲突）============= */
+        .banner {
+            height: 450px;
+            border-radius: 12px;
+            margin: 2rem 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 轮播图片容器 */
+        .banner-slides {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        /* 单张轮播图 */
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-color: rgba(0,0,0,0.3);
+            background-blend-mode: overlay;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+        }
+
+        /* 激活的轮播图 */
+        .slide.active {
+            opacity: 1;
+        }
+
+        /* Banner遮罩层 */
+        .banner::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+            transform: rotate(30deg);
+            z-index: 1;
+        }
+
+        .banner h1 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .banner p {
+            font-size: 1.25rem;
+            max-width: 80%;
+            position: relative;
+            z-index: 2;
+            transition: opacity 0.5s ease;
+        }
+
+        /* ============= 主体 ============= */
+        .main-content {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            align-items: flex-start;
+        }
+
+        .quick-access {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .data-panel {
+            flex: 1;
+            min-width: 300px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            color: var(--primary-green);
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .feature-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .feature-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: var(--primary-green);
+        }
+
+        .card-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--primary-green);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-desc {
+            color: var(--text-light);
+            font-size: 0.95rem;
+        }
+
+        .badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: var(--primary-orange);
+            color: white;
+            font-size: 0.875rem;
+            font-weight: bold;
+            padding: 0.25rem 0.5rem;
+            border-radius: 20px;
+        }
+
+        .stat-item {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.2rem;
+            margin-bottom: 1.2rem;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-item::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: var(--primary-green);
+        }
+
+        .stat-label {
+            color: var(--text-light);
+            font-size: 1rem;
+        }
+
+        .stat-value {
+            font-weight: bold;
+            color: var(--primary-green);
+            font-size: 1.1rem;
+        }
+
+        .chart-container {
+            margin-top: 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 240px;
+            position: relative;
+        }
+
+        .chart-tooltip {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.85);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+            z-index: 10;
+            min-width: 150px;
+            text-align: center;
+        }
+
+        #pie-chart {
+            cursor: pointer;
+        }
+
+        footer {
+            text-align: center;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        @media (max-width: 768px) {
+            .banner {
+                height: 200px;
+            }
+            .banner h1 {
+                font-size: 1.8rem;
+            }
+            .banner p {
+                font-size: 1rem;
+                max-width: 90%;
+            }
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+            .chart-container {
+                height: 200px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <button class="back-btn" onclick="goBack()" title="返回志愿者登录面">←</button>
+
+    <!-- 顶部导航：严格一行4个 -->
+    <nav class="navbar">
+        <div class="container">
+            <ul class="nav-list">
+                <li class="nav-item"><a href="volunteer2.html">需求大厅</a></li>
+                <li class="nav-item"><a href="volunteer3.html">服务管理</a></li>
+                <li class="nav-item"><a href="volunteer4.html">数据中心</a></li>
+                <li class="nav-item"><a href="volunteer5.html">志愿者指南</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="banner">
+            <!-- 轮播图片容器 -->
+            <div class="banner-slides">
+                <div class="slide active" style="background-image: url(./img/bg11.jpg);"></div>
+                <div class="slide" style="background-image: url(./img/bg12.jpg);"></div>
+                <div class="slide" style="background-image: url(./img/bg13.jpg);"></div>
+                <div class="slide" style="background-image: url(./img/bg14.png);"></div>
+                <div class="slide" style="background-image: url(./img/bg15.png);"></div>
+            </div>
+            <!-- 原有文字内容 -->
+            <h1>智伴晚晴 · AI暖夕阳</h1>
+            <p id="dynamic-slogan">数字化时代，青年为父母辈撑起数字晴空</p>
+        </div>
+
+        <div class="main-content">
+            <div class="quick-access">
+                <h2 class="section-title">我的快捷入口</h2>
+                <div class="card-grid">
+                    <!-- 志愿者招募卡片 -->
+                    <div class="feature-card" onclick="location.href='volunteer6.html'">
+                        <div class="card-icon">👥</div>
+                        <h3 class="card-title">志愿者招募</h3>
+                        <p class="card-desc">加入我们，一起为老人提供温暖陪伴与数字支持。</p>
+                    </div>
+                    <!-- 需求接单 -->
+                    <div class="feature-card" onclick="location.href='volunteer2.html'">
+                        <div class="badge">12</div>
+                        <div class="card-icon">📋</div>
+                        <h3 class="card-title">需求接单</h3>
+                        <p class="card-desc">实时查看并响应待处理的老人求助需求。</p>
+                    </div>
+                    <!-- 服务记录 -->
+                    <div class="feature-card" onclick="location.href='volunteer4.html'">
+                        <div class="card-icon">🕒</div>
+                        <h3 class="card-title">服务记录</h3>
+                        <p class="card-desc">一键查看本月服务时长与服务次数统计。</p>
+                    </div>
+                    <!-- 教程上传 -->
+                    <div class="feature-card" onclick="showLoading()">
+                        <div class="card-icon">📤</div>
+                        <h3 class="card-title">教程上传</h3>
+                        <p class="card-desc">分享您制作的原创适老化操作教程。</p>
+                    </div>
+                    
+                    <script>
+                    function showLoading() {
+                        alert("服务器正在响应，请稍候...");
+                    }
+                    </script>
+                    <!-- 培训学习 -->
+                    <div class="feature-card" onclick="location.href='volunteer5.html'">
+                        <div class="card-icon">🎓</div>
+                        <h3 class="card-title">培训学习</h3>
+                        <p class="card-desc">学习助老服务规范、方言沟通技巧等知识。</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="data-panel">
+                <h2 class="section-title">平台数据看板</h2>
+                <div class="stat-item">
+                    <span class="stat-label">累计服务老人数</span>
+                    <span class="stat-value">1,248 位</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">注册志愿者数</span>
+                    <span class="stat-value">862 人</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">本月热门服务</span>
+                    <span class="stat-value">手机教学 (40%)</span>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-tooltip" id="chartTooltip"></div>
+                    <canvas id="pie-chart" width="320" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>© 2026 智伴晚晴 · 青年助老驿站 | 响应十五五规划·AI赋能助老</p>
+        </footer>
+    </div>
+
+    <script>
+        function goBack() {
+            window.location.href = 'volunteer.html';
+        }
+
+        const slogans = [
+            "青春暖夕阳，志愿伴安康 —— 用年轻的温度，护老人岁月绵长",
+            "志愿红映银发，爱心暖透年华 —— 青年携手，让老人的笑容不掺时差",
+            "脚步轻一点，声音柔一点，关爱多一点 —— 青年志愿者，做老人身边的 “小棉袄”",
+            "以青春之名，赴温暖之约——陪老人唠唠家常，为岁月添份晴朗",
+			"银发需呵护，青春来相助 —— 青年志愿同行，让晚年满是舒心",
+			"不只是“帮一把”，更是“暖一心”—— 青年志愿者，用陪伴点亮老人的日常",
+			"青春力量护桑榆，志愿真情暖人心 —— 让每一位老人，都能感受年轻的善意",
+			"听老人讲过去的故事，为他们绘当下的幸福 —— 青年志愿，连接岁月的温度"
+        ];
+
+        function changeSlogan() {
+            const randomIndex = Math.floor(Math.random() * slogans.length);
+            const sloganEl = document.getElementById('dynamic-slogan');
+            sloganEl.style.opacity = 0;
+            setTimeout(() => {
+                sloganEl.textContent = slogans[randomIndex];
+                sloganEl.style.opacity = 1;
+            }, 300);
+        }
+
+        // ========== 修复轮播逻辑：确保DOM加载完成后执行 ==========
+        let slides = [];
+        let currentSlideIndex = 0;
+        let slideInterval = null;
+
+        // 初始化轮播
+        function initCarousel() {
+            // 获取轮播元素
+            slides = document.querySelectorAll('.slide');
+            if (slides.length === 0) return;
+
+            // 初始只激活第一张图（避免重复添加）
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active');
+                if (index === 0) slide.classList.add('active');
+            });
+
+            // 启动轮播（2秒切换一次，可自行调整）
+            if (slideInterval) clearInterval(slideInterval);
+            slideInterval = setInterval(changeSlide, 2000);
+        }
+
+        // 切换轮播图函数
+        function changeSlide() {
+            // 移除当前激活的图片
+            slides[currentSlideIndex].classList.remove('active');
+            // 计算下一张索引（循环）
+            currentSlideIndex = (currentSlideIndex + 1) % slides.length;
+            // 激活下一张图片
+            slides[currentSlideIndex].classList.add('active');
+        }
+
+        // ========== 图表逻辑 ==========
+        const pieData = [
+            { label: '手机教学', value: 40, color: '#29b67d' },
+            { label: '生活服务', value: 25, color: '#42a5f5' },
+            { label: '家电维修', value: 20, color: '#ff7043' },
+            { label: '健康陪伴', value: 15, color: '#ab47bc' }
+        ];
+        let selectedSlice = null;
+        const tooltip = document.getElementById('chartTooltip');
+        const canvas = document.getElementById('pie-chart');
+        const ctx = canvas.getContext('2d');
+        const centerX = canvas.width / 2;
+        const centerY = canvas.height / 2;
+        const baseRadius = Math.min(centerX, centerY) - 15;
+        const selectRadius = baseRadius + 12;
+
+        function renderPieChart() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            let startAngle = 0;
+            pieData.forEach(slice => {
+                const sliceAngle = (slice.value / 100) * 2 * Math.PI;
+                const currentRadius = (slice === selectedSlice) ? selectRadius : baseRadius;
+                ctx.fillStyle = slice.color;
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, currentRadius, startAngle, startAngle + sliceAngle);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 12px Microsoft YaHei';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                const textR = currentRadius * 0.6;
+                const tx = centerX + textR * Math.cos(startAngle + sliceAngle/2);
+                const ty = centerY + textR * Math.sin(startAngle + sliceAngle/2);
+                ctx.fillText(slice.label, tx, ty);
+
+                slice.start = startAngle;
+                slice.end = startAngle + sliceAngle;
+                startAngle += sliceAngle;
+            });
+        }
+
+        function getClickSlice(x, y) {
+            const dx = x - centerX;
+            const dy = y - centerY;
+            const d = Math.sqrt(dx*dx + dy*dy);
+            if (d > baseRadius + 12) return null;
+            let a = Math.atan2(dy, dx);
+            if (a < 0) a += 2 * Math.PI;
+            return pieData.find(s => a >= s.start && a <= s.end);
+        }
+
+        function showTooltip(s) {
+            if (!s) { tooltip.style.opacity = 0; return; }
+            tooltip.textContent = `${s.label}：${s.value}%`;
+            tooltip.style.opacity = 1;
+        }
+
+        // ========== 页面加载完成后执行所有初始化 ==========
+        window.addEventListener('load', () => {
+            // 初始化轮播
+            initCarousel();
+            // 初始化标语切换
+            changeSlogan();
+            setInterval(changeSlogan, 5000);
+            // 初始化图表
+            renderPieChart();
+            // 图表点击事件
+            canvas.addEventListener('click', e => {
+                const r = canvas.getBoundingClientRect();
+                const x = e.clientX - r.left;
+                const y = e.clientY - r.top;
+                const s = getClickSlice(x, y);
+                if (s) {
+                    selectedSlice = (s === selectedSlice) ? null : s;
+                    renderPieChart();
+                    showTooltip(selectedSlice);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

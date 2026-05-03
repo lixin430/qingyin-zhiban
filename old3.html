@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>智伴晚晴・我的服务</title>
+  <style>
+    /* 全局适老化样式 */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    }
+    body {
+      background-color: #f9f7f0; /* 柔和护眼底色 */
+      color: #333;
+      padding: 20px 16px 30px;
+      min-height: 100vh;
+      position: relative; /* 为返回按钮定位提供父级 */
+    }
+
+    /* 返回按钮（与之前页面样式统一） */
+    .back-btn {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #fff;
+      color: #29b67d;
+      border: 2px solid #29b67d;
+      font-size: 24px;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+      box-shadow: 0 3px 8px rgba(41, 182, 125, 0.2);
+      transition: all 0.3s ease;
+    }
+    .back-btn:hover {
+      background: #29b67d;
+      color: #fff;
+      transform: scale(1.05);
+    }
+
+    /* 页面标题（大字体） */
+    .page-title {
+      text-align: center;
+      font-size: 28px;
+      font-weight: bold;
+      color: #2c6f4d;
+      margin: 20px 0 25px;
+    }
+
+    /* 状态标签栏（标签式，字体≥18px） */
+    .status-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 10px; /* 减小间距，让四个标签更紧凑 */
+      margin-bottom: 25px;
+      max-width: 100%; /* 允许容器占满可用宽度 */
+      margin-left: auto;
+      margin-right: auto;
+      flex-wrap: nowrap; /* 禁止换行，强制在一行显示 */
+    }
+    .status-tab {
+      padding: 10px 16px; /* 减小内边距，让标签更紧凑 */
+      font-size: 16px; /* 适当减小字体，确保文字一行显示 */
+      border-radius: 30px;
+      background: #e0e0e0;
+      color: #555;
+      cursor: pointer;
+      transition: all 0.2s;
+      min-width: auto; /* 取消最小宽度限制 */
+      white-space: nowrap; /* 强制文字不换行 */
+      text-align: center;
+      font-weight: 500;
+      flex-shrink: 1; /* 允许标签在空间不足时适当收缩 */
+    }
+    .status-tab.active {
+      background: #2c6f4d;
+      color: white;
+      box-shadow: 0 4px 8px rgba(44, 111, 77, 0.2);
+    }
+
+    /* 订单列表容器 */
+    .orders-container {
+      max-width: 450px;
+      margin: 0 auto;
+    }
+
+    /* 单个订单项（每行高度≥70px，适老化布局） */
+    .order-item {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      min-height: 70px; /* 满足≥70px要求 */
+      position: relative;
+      /* 移除了预留语音按钮的内边距 */
+      padding: 20px;
+    }
+    /* 状态颜色区分（待匹配-蓝/服务中-黄/已完成-绿） */
+    .order-item::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 6px;
+      border-radius: 0 8px 8px 0;
+    }
+    .order-item[data-status="pending"]::before { background-color: #3498db; } /* 待匹配-蓝色 */
+    .order-item[data-status="in-progress"]::before { background-color: #f1c40f; } /* 服务中-黄色 */
+    .order-item[data-status="completed"]::before { background-color: #2ecc71; } /* 已完成-绿色 */
+
+    .order-type {
+      font-size: 18px;
+      font-weight: bold;
+      color: #2c3e50;
+      margin-bottom: 8px;
+    }
+    .order-info {
+      font-size: 16px; /* 满足≥16px要求 */
+      color: #666;
+      margin-bottom: 12px;
+      line-height: 1.8; /* 增大行高，更易读 */
+    }
+    .volunteer-name {
+      color: #2c6f4d;
+      font-weight: 500;
+    }
+    .order-time {
+      color: #7f8c8d;
+    }
+
+    /* 操作按钮（大尺寸，高对比度） */
+    .action-buttons {
+      display: flex;
+      gap: 12px;
+      margin-top: 15px;
+    }
+    .action-btn {
+      flex: 1;
+      padding: 16px 10px; /* 增大内边距，大尺寸按钮 */
+      border: none;
+      border-radius: 12px;
+      font-size: 18px; /* 大字体 */
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-contact {
+      background: #e3f2fd;
+      color: #1976d2;
+    }
+    .btn-contact:hover {
+      background: #bbdefb;
+    }
+    .btn-cancel {
+      background: #ffebee;
+      color: #d32f2f;
+    }
+    .btn-cancel:hover {
+      background: #ffcdd2;
+    }
+    .btn-evaluate {
+      background: #e8f5e9;
+      color: #2c6f4d;
+    }
+    .btn-evaluate:hover {
+      background: #c8e6c9;
+    }
+
+    /* 空数据提示（大字体，清晰引导） */
+    .empty-state {
+      text-align: center;
+      padding: 50px 20px;
+      color: #7f8c8d;
+      font-size: 18px;
+      line-height: 2;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    .empty-state a {
+      color: #2c6f4d;
+      font-weight: bold;
+      text-decoration: none;
+      font-size: 19px;
+    }
+
+    /* 5星评价弹窗（适老化大尺寸） */
+    .rating-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    .rating-content {
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      max-width: 400px;
+      width: 90%;
+    }
+    .rating-title {
+      font-size: 22px;
+      text-align: center;
+      margin-bottom: 20px;
+      color: #2c6f4d;
+      font-weight: bold;
+    }
+    /* 星级选择（大尺寸星星） */
+    .stars-container {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+    .star {
+      font-size: 40px; /* 适老化大尺寸星星 */
+      color: #ddd;
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+    .star.active {
+      color: #f1c40f; /* 选中星星为黄色 */
+    }
+    .star:hover {
+      color: #f1c40f;
+    }
+    /* 评价输入框（适老化） */
+    .rating-input {
+      width: 100%;
+      min-height: 100px;
+      padding: 16px;
+      font-size: 18px;
+      border: 2px solid #ddd;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      resize: none;
+      line-height: 1.8;
+    }
+    /* 评价按钮（大尺寸） */
+    .rating-submit {
+      width: 100%;
+      padding: 16px;
+      background: #2c6f4d;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 20px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .rating-close {
+      width: 100%;
+      padding: 16px;
+      background: #e0e0e0;
+      color: #555;
+      border: none;
+      border-radius: 12px;
+      font-size: 20px;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+	
+	.page-title {
+	  text-align: center;
+	  font-size: 40px;
+	  font-weight: bold;
+	  color: #2c6f4d;
+	  margin: 20px 0 30px;
+	  padding-bottom: 15px;
+	  border-bottom: 2px solid #e8f5e9;
+	}
+  </style>
+</head>
+<body>
+  <!-- 返回按钮（跳转至首页） -->
+  <button class="back-btn" onclick="goToOld1()" title="返回上一级">←</button>
+
+  <h1 class="page-title">我的服务</h1>
+
+  <!-- 状态标签栏（标签式切换） -->
+  <div class="status-tabs">
+    <div class="status-tab active" data-status="all" onclick="filterOrders('all')">全部</div>
+    <div class="status-tab" data-status="pending" onclick="filterOrders('pending')">待匹配</div>
+    <div class="status-tab" data-status="in-progress" onclick="filterOrders('in-progress')">服务中</div>
+    <div class="status-tab" data-status="completed" onclick="filterOrders('completed')">已完成</div>
+  </div>
+
+  <!-- 订单列表容器 -->
+  <div class="orders-container" id="ordersContainer">
+    <!-- 订单由JS动态渲染 -->
+  </div>
+
+  <!-- 5星评价弹窗 -->
+  <div class="rating-modal" id="ratingModal">
+    <div class="rating-content">
+      <div class="rating-title" id="ratingTitle">评价服务</div>
+      <div class="stars-container">
+        <span class="star" data-score="1">★</span>
+        <span class="star" data-score="2">★</span>
+        <span class="star" data-score="3">★</span>
+        <span class="star" data-score="4">★</span>
+        <span class="star" data-score="5">★</span>
+      </div>
+      <textarea class="rating-input" id="ratingInput" placeholder="请输入评价内容（选填）"></textarea>
+      <button class="rating-submit" onclick="submitRating()">提交评价</button>
+      <button class="rating-close" onclick="closeRatingModal()">取消</button>
+    </div>
+  </div>
+
+  <script>
+    // 返回首页（old1.html）
+    function goToOld1() {
+      window.location.href = 'old1.html';
+    }
+
+    // 保留基础语音播报函数（仅用于按钮操作提示）
+    function speak(text) {
+      if ('speechSynthesis' in window) {
+        speechSynthesis.cancel(); // 取消之前的播报
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'zh-CN';
+        utter.rate = 0.9; // 语速稍慢，适合老人
+        utter.volume = 1;
+        utter.pitch = 1.1; // 音调柔和
+        speechSynthesis.speak(utter);
+      }
+    }
+
+    // 模拟订单数据（实际从后端获取）
+    let mockOrders = [
+      {
+        id: 1,
+        volunteer: "张*", // 信息脱敏
+        phone: "13800138000", // 新增志愿者电话字段
+        type: "手机教学",
+        time: "2026-02-06 10:00",
+        status: "pending"
+      },
+      {
+        id: 2,
+        volunteer: "李*", // 信息脱敏
+        phone: "13900139000", // 新增志愿者电话字段
+        type: "生活服务",
+        time: "2026-02-05 15:30",
+        status: "in-progress"
+      },
+      {
+        id: 3,
+        volunteer: "王*", // 信息脱敏
+        phone: "13700137000", // 新增志愿者电话字段
+        type: "健康陪伴",
+        time: "2026-02-03 09:00",
+        status: "completed"
+      }
+    ];
+
+    let currentFilter = 'all'; // 当前选中的状态
+    let currentRatingOrderId = 0; // 当前评价的订单ID
+    let selectedScore = 0; // 选中的评价星级
+
+    // 页面加载时渲染订单
+    window.onload = function() {
+      renderOrders(currentFilter);
+      bindStarEvents(); // 绑定星级选择事件
+    };
+
+    // 渲染订单列表
+    function renderOrders(statusFilter) {
+      const container = document.getElementById('ordersContainer');
+      
+      // 筛选订单
+      const filteredOrders = statusFilter === 'all' 
+        ? mockOrders 
+        : mockOrders.filter(order => order.status === statusFilter);
+
+      // 空数据提示
+      if (filteredOrders.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            暂无服务订单<br>
+            点击首页<a href="old1.html">“我要帮忙”</a>发布需求
+          </div>
+        `;
+        return;
+      }
+
+      // 渲染订单项（移除了麦克风按钮）
+      let html = '';
+      filteredOrders.forEach(order => {
+        // 状态中文映射
+        const statusTextMap = {
+          'pending': '待匹配',
+          'in-progress': '服务中',
+          'completed': '已完成'
+        };
+        const statusText = statusTextMap[order.status];
+
+        // 订单HTML（移除了语音播报按钮）
+        html += `
+          <div class="order-item" data-status="${order.status}">
+            <div class="order-type">${order.type}</div>
+            <div class="order-info">
+              志愿者：<span class="volunteer-name">${order.volunteer}</span><br>
+              时间：<span class="order-time">${order.time}</span><br>
+              状态：<strong>${statusText}</strong>
+            </div>
+        `;
+
+        // 操作按钮（按状态显示）
+        if (order.status === 'in-progress') {
+          html += `
+            <div class="action-buttons">
+              <button class="action-btn btn-contact" onclick="contactVolunteer(${order.id})">联系志愿者</button>
+              <button class="action-btn btn-cancel" onclick="cancelService(${order.id})">取消服务</button>
+            </div>
+          `;
+        } else if (order.status === 'completed') {
+          html += `
+            <div class="action-buttons">
+              <button class="action-btn btn-evaluate" onclick="evaluateService(${order.id})">评价服务</button>
+            </div>
+          `;
+        }
+
+        html += `</div>`;
+      });
+
+      container.innerHTML = html;
+    }
+
+    // 切换状态筛选
+    function filterOrders(status) {
+      currentFilter = status;
+      // 更新标签激活状态
+      document.querySelectorAll('.status-tab').forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.status === status);
+      });
+      renderOrders(status); // 重新渲染订单
+    }
+
+    // 操作函数 - 联系志愿者（直接拨号）
+    function contactVolunteer(id) {
+      // 找到对应订单的志愿者电话
+      const order = mockOrders.find(o => o.id === id);
+      if (order && order.phone) {
+        speak(`正在为您拨打志愿者${order.volunteer}的电话`);
+        // 使用tel协议触发拨号功能（移动端生效，PC端会提示无法处理）
+        window.location.href = `tel:${order.phone}`;
+      } else {
+        speak('暂无志愿者联系方式');
+        alert('⚠️ 暂无该志愿者的联系方式！');
+      }
+    }
+
+    function cancelService(id) {
+      speak('请确认是否取消服务');
+      if (confirm('确定要取消这项服务吗？')) {
+        speak('服务已取消');
+        alert('✅ 服务已取消');
+      }
+    }
+
+    // 评价服务（打开弹窗）
+    function evaluateService(orderId) {
+      currentRatingOrderId = orderId;
+      // 重置评价状态
+      selectedScore = 0;
+      document.querySelectorAll('.star').forEach(star => star.classList.remove('active'));
+      document.getElementById('ratingInput').value = '';
+      
+      // 设置评价标题
+      const order = mockOrders.find(o => o.id === orderId);
+      document.getElementById('ratingTitle').innerText = `评价【${order.type}】服务`;
+      
+      // 显示弹窗
+      document.getElementById('ratingModal').style.display = 'flex';
+      speak('请为服务进行评价');
+    }
+
+    // 绑定星级选择事件
+    function bindStarEvents() {
+      document.querySelectorAll('.star').forEach(star => {
+        star.addEventListener('click', function() {
+          selectedScore = parseInt(this.dataset.score);
+          // 选中当前及之前的星星
+          document.querySelectorAll('.star').forEach(s => {
+            s.classList.toggle('active', parseInt(s.dataset.score) <= selectedScore);
+          });
+        });
+      });
+    }
+
+    // 提交评价
+    function submitRating() {
+      if (selectedScore === 0) {
+        speak('请选择评价星级');
+        alert('⚠️ 请选择评价星级！');
+        return;
+      }
+      const content = document.getElementById('ratingInput').value.trim();
+      
+      speak('评价提交成功');
+      alert(`
+        🎉 评价提交成功！
+        订单ID：${currentRatingOrderId}
+        星级：${selectedScore}星
+        评价内容：${content || '无'}
+      `);
+      closeRatingModal();
+    }
+
+    // 关闭评价弹窗
+    function closeRatingModal() {
+      document.getElementById('ratingModal').style.display = 'none';
+    }
+  </script>
+</body>
+</html>

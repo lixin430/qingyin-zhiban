@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>志愿者招募 - 智伴晚晴</title>
+    <style>
+        /* ============= 全局样式（和志愿者指南完全一致） ============= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-green: #29b67d; /* 青绿色主色 */
+            --text-main: #333;
+            --text-gray: #666;
+            --bg-light: #f8f9fa;
+            --border-color: #ddd;
+            --shadow: 0 2px 8px rgba(0,0,0,0.1);
+            --font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 1rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        /* ========== 标题+返回按钮容器（和指南页面一致） ========== */
+        .title-header {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .back-btn {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 0.6rem 1.2rem;
+            background: var(--primary-green);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: background 0.2s ease;
+            min-width: 100px;
+        }
+        .back-btn:hover {
+            background: #1e8a5c;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            text-align: center;
+            color: var(--primary-green);
+            margin: 0;
+            padding: 0.5rem 0;
+        }
+
+        /* ============= 布局：左右两栏（和指南页面一致） ============= */
+        .layout {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .sidebar {
+            flex: 1;
+            min-width: 200px;
+            order: 1;
+        }
+
+        .main-content {
+            flex: 3;
+            min-width: 300px;
+            order: 2;
+        }
+
+        /* ============= 目录导航（和指南页面一致） ============= */
+        .nav-menu {
+            list-style: none;
+            padding: 0;
+        }
+
+        .nav-item {
+            padding: 0.8rem 1rem;
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background: #e8f5e8;
+        }
+
+        .nav-item.active {
+            background: var(--primary-green);
+            color: white;
+            border-color: var(--primary-green);
+        }
+
+        /* ============= 搜索框（和指南页面一致） ============= */
+        .search-bar {
+            width: 100%;
+            padding: 0.6rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* ============= 内容区域（复用指南页面样式，微调适配招募内容） ============= */
+        .content-section {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: var(--primary-green);
+            border-bottom: 2px solid var(--primary-green);
+            padding-bottom: 0.3rem;
+        }
+
+        .paragraph {
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+        }
+
+        /* 招募专属样式（表单、条件列表等） */
+        .condition-list {
+            list-style: none;
+            margin: 1rem 0;
+        }
+
+        .condition-list li {
+            padding: 0.8rem 0;
+            border-bottom: 1px dashed var(--border-color);
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .condition-list li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--primary-green);
+            font-weight: bold;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            transition: border 0.2s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-green);
+            box-shadow: 0 0 0 2px rgba(41, 182, 125, 0.2);
+        }
+
+        .form-tips {
+            font-size: 0.85rem;
+            color: var(--text-gray);
+            margin-top: 0.3rem;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 0.8rem;
+            background: var(--primary-green);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: background 0.2s ease;
+            margin-top: 1rem;
+        }
+
+        .submit-btn:hover {
+            background: #1e8a5c;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .contact-item {
+            flex: 1;
+            min-width: 200px;
+            padding: 1rem;
+            background: #e8f5e8;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .contact-item h4 {
+            color: var(--primary-green);
+            margin-bottom: 0.5rem;
+        }
+
+        /* 常见问题专属样式 */
+        .faq-item {
+            margin-bottom: 1.2rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.8rem;
+        }
+        .faq-question {
+            font-weight: bold;
+            color: var(--primary-green);
+            margin-bottom: 0.5rem;
+        }
+        .faq-answer {
+            color: var(--text-main);
+            line-height: 1.7;
+        }
+
+        /* ============= 响应式调整（和指南页面一致） ============= */
+        @media (max-width: 768px) {
+            .back-btn {
+                position: relative;
+                left: unset;
+                top: unset;
+                transform: unset;
+                width: 100%;
+                margin-bottom: 0.8rem;
+            }
+
+            .title-header {
+                margin-bottom: 1rem;
+            }
+
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                order: 1;
+                margin-bottom: 1rem;
+            }
+
+            .main-content {
+                order: 2;
+            }
+
+            .contact-item {
+                flex: 100%;
+                min-width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ========== 标题+返回按钮（和指南页面一致） ========== -->
+        <div class="title-header">
+            <button class="back-btn" onclick="goBack()">← 返回首页</button>
+            <h1 class="page-title">志愿者招募</h1>
+        </div>
+
+        <!-- 布局：左侧导航 + 右侧内容（新增常见问题导航项） -->
+        <div class="layout">
+            <!-- 左侧：招募导航目录（新增「常见问题」） -->
+            <div class="sidebar">
+                <ul class="nav-menu">
+                    <li class="nav-item active" onclick="showSection('recruit-intro')">招募介绍</li>
+                    <li class="nav-item" onclick="showSection('recruit-condition')">招募条件</li>
+                    <li class="nav-item" onclick="showSection('service-content')">服务内容</li>
+                    <li class="nav-item" onclick="showSection('online-apply')">在线报名</li>
+                    <li class="nav-item" onclick="showSection('faq')">常见问题</li>
+                    <li class="nav-item" onclick="showSection('contact-us')">联系方式</li>
+                </ul>
+            </div>
+
+            <!-- 右侧：招募内容区域（新增常见问题板块） -->
+            <div class="main-content">
+                <!-- 搜索框（和指南页面位置一致） -->
+                <input type="text" class="search-bar" placeholder="输入关键词搜索招募相关内容..." oninput="searchContent(this.value)">
+
+                <!-- 1. 招募介绍 -->
+                <div id="recruit-intro" class="content-section" style="display: block;">
+                    <h2 class="section-title">招募介绍</h2>
+                    <div class="paragraph">
+                        “智伴晚晴”是面向老年群体的公益服务项目，旨在为独居、空巢老人提供生活帮助、情感陪伴、智能设备使用指导等志愿服务。现面向社会公开招募爱心志愿者，期待您的加入，用点滴行动温暖老人的晚年生活。
+                    </div>
+                    <div class="paragraph">
+                        <strong>招募周期：</strong>长期有效
+                    </div>
+                    <div class="paragraph">
+                        <strong>服务区域：</strong>XX市各社区（可根据志愿者常住地就近分配）
+                    </div>
+                    <div class="paragraph">
+                        <strong>项目愿景：</strong>让每一位老人都能感受到社会的温暖，解决老年群体在智能时代的生活不便，缓解独居老人的孤独感。
+                    </div>
+                </div>
+
+                <!-- 2. 招募条件 -->
+                <div id="recruit-condition" class="content-section" style="display: none;">
+                    <h2 class="section-title">招募条件</h2>
+                    <div class="paragraph">
+                        为保障志愿服务质量和老人安全，志愿者需满足以下基本条件：
+                    </div>
+                    <ul class="condition-list">
+                        <li>年龄18-65周岁，身体健康，无重大疾病史，能独立完成志愿服务</li>
+                        <li>有爱心、耐心、责任心，愿意倾听和帮助老人，尊重老年人的生活习惯</li>
+                        <li>每周能保证至少2小时的志愿服务时间（可灵活安排）</li>
+                        <li>具备基本的沟通能力，会使用智能手机等基础智能设备</li>
+                        <li>无违法犯罪记录，遵守志愿服务相关规定和社区管理要求</li>
+                        <li>有养老、护理、心理疏导、方言沟通相关经验者优先</li>
+                        <li>愿意接受平台统一的岗前培训和定期考核</li>
+                    </ul>
+                </div>
+
+                <!-- 3. 服务内容 -->
+                <div id="service-content" class="content-section" style="display: none;">
+                    <h2 class="section-title">服务内容</h2>
+                    <div class="paragraph">
+                        志愿服务内容围绕老人的实际需求展开，主要分为以下几类：
+                    </div>
+                    <ul class="condition-list">
+                        <li>智能设备教学：教老人使用手机、微信、视频通话、网上缴费等基础操作</li>
+                        <li>生活帮助：代购药品/生活用品、陪同就医、整理家务、协助办理证件等</li>
+                        <li>情感陪伴：陪老人聊天、读报、散步，参与老人的文娱活动，缓解孤独感</li>
+                        <li>文化娱乐：组织小型手工、唱歌、书法等活动，丰富老人精神生活</li>
+                        <li>信息反馈：记录老人需求和生活状况，及时反馈给平台和社区</li>
+                        <li>其他：根据老人实际需求提供力所能及的帮助（不涉及医疗、金融等专业服务）</li>
+                    </ul>
+                </div>
+
+                <!-- 4. 在线报名 -->
+                <div id="online-apply" class="content-section" style="display: none;">
+                    <h2 class="section-title">在线报名</h2>
+                    <div class="paragraph">
+                        请填写真实有效的报名信息，工作人员将在1-3个工作日内与您联系：
+                    </div>
+                    <form id="recruitForm" onsubmit="submitForm(event)">
+                        <div class="form-group">
+                            <label for="name">姓名</label>
+                            <input type="text" id="name" class="form-control" placeholder="请输入您的真实姓名" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">手机号码</label>
+                            <input type="tel" id="phone" class="form-control" placeholder="请输入您的手机号" pattern="^1[3-9]\d{9}$" required>
+                            <div class="form-tips">请填写真实手机号，方便工作人员联系</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="age">年龄</label>
+                            <input type="number" id="age" class="form-control" placeholder="请输入您的年龄" min="18" max="65" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="address">常住区域</label>
+                            <input type="text" id="address" class="form-control" placeholder="如：朝阳区望京街道" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="time">可服务时间</label>
+                            <select id="time" class="form-control" required>
+                                <option value="">请选择可服务时间段</option>
+                                <option value="工作日上午">工作日上午</option>
+                                <option value="工作日下午">工作日下午</option>
+                                <option value="周末全天">周末全天</option>
+                                <option value="灵活安排">灵活安排</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="experience">相关经验（选填）</label>
+                            <textarea id="experience" class="form-control" rows="3" placeholder="如有养老、护理、志愿等相关经验，请简要描述"></textarea>
+                        </div>
+                        <button type="submit" class="submit-btn">提交报名</button>
+                    </form>
+                </div>
+
+                <!-- 5. 常见问题（新增核心板块） -->
+                <div id="faq" class="content-section" style="display: none;">
+                    <h2 class="section-title">常见问题</h2>
+                    
+                    <div class="faq-item">
+                        <div class="faq-question">Q1：报名后多久能收到审核结果？</div>
+                        <div class="faq-answer">
+                            提交报名信息后，工作人员会在1-3个工作日内完成信息审核，审核通过后会通过短信或电话通知您参加岗前培训；若审核未通过，也会告知具体原因（如年龄不符合、信息填写不完整等）。
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">Q2：岗前培训需要收费吗？培训形式是什么？</div>
+                        <div class="faq-answer">
+                            岗前培训完全免费，培训形式分为线上+线下两部分：线上课程（约2小时，包含服务规范、沟通技巧）可自主安排时间学习；线下实操培训（约3小时，包含模拟服务场景、应急处理）每月举办2期，可选择就近的社区站点参加。
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">Q3：志愿服务有补贴吗？</div>
+                        <div class="faq-answer">
+                            本项目为纯公益性质，无服务报酬，但会为志愿者提供必要的保障：① 服务期间的交通补贴（按实际服务里程核算，最高20元/次）；② 志愿服务意外险（平台统一购买）；③ 累计服务时长达标后可获得官方志愿者证书、评优表彰等。
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">Q4：可以只参加短期志愿服务吗？</div>
+                        <div class="faq-answer">
+                            支持短期志愿服务（如节假日专项服务、临时帮扶），报名时可在“可服务时间”栏备注“短期/临时”，工作人员会根据需求匹配1-2周的短期服务任务，完成后可自主选择是否继续服务。
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">Q5：服务过程中遇到老人提出不合理需求怎么办？</div>
+                        <div class="faq-answer">
+                            若老人提出超出服务范围的需求（如要求提供医疗护理、现金借款、代签法律文件等），需礼貌拒绝，并第一时间联系平台客服说明情况，由客服协调处理；严禁私自答应不合理需求，避免产生纠纷。
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">Q6：志愿服务时长如何记录？可以用于社会实践证明吗？</div>
+                        <div class="faq-answer">
+                            服务时长由老人确认+平台打卡双重记录：每次服务开始前在平台打卡，结束后由老人签字确认，时长会自动计入您的志愿者账号；平台可根据需求开具加盖公章的志愿服务时长证明，可用于学校社会实践、单位评优、积分落户等场景。
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">Q7：因故无法继续服务，需要办理什么手续？</div>
+                        <div class="faq-answer">
+                            若无法继续服务，需提前3天通过平台“我的服务”页面提交退出申请，或联系客服说明情况；若正在服务中的老人暂无接替志愿者，建议完成当前服务周期后再退出，避免影响老人的服务体验。
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">Q8：志愿者需要自备服务工具吗？</div>
+                        <div class="faq-answer">
+                            平台会提供基础服务包（包含服务手册、联系卡、一次性手套/口罩等），志愿者仅需自备智能手机（用于打卡、联系平台）；若涉及智能设备教学，可根据老人需求携带简易教学手册（平台可提供电子版）。
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. 联系方式 -->
+                <div id="contact-us" class="content-section" style="display: none;">
+                    <h2 class="section-title">联系方式</h2>
+                    <div class="paragraph">
+                        如您对招募有任何疑问，可通过以下方式联系我们：
+                    </div>
+                    <div class="contact-info">
+                        <div class="contact-item">
+                            <h4>咨询电话</h4>
+                            <p>010-12345678</p>
+                            <p style="font-size: 0.85rem; color: var(--text-gray); margin-top: 0.3rem;">工作日 9:00-18:00</p>
+                        </div>
+                        <div class="contact-item">
+                            <h4>咨询邮箱</h4>
+                            <p>volunteer@zhibanwanqing.org</p>
+                            <p style="font-size: 0.85rem; color: var(--text-gray); margin-top: 0.3rem;">24小时内回复</p>
+                        </div>
+                        <div class="contact-item">
+                            <h4>办公地址</h4>
+                            <p>XXX公益服务中心XX室</p>
+                            <p style="font-size: 0.85rem; color: var(--text-gray); margin-top: 0.3rem;">可上门咨询（需提前预约）</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript（适配新增的常见问题板块） -->
+    <script>
+        // 返回首页（和指南页面一致）
+        function goBack() {
+            window.location.href = 'volunteer1.html';
+        }
+
+        // 切换内容区域（兼容新增的faq板块）
+        function showSection(id) {
+            const sections = document.querySelectorAll('.content-section');
+            sections.forEach(section => section.style.display = 'none');
+
+            const target = document.getElementById(id);
+            target.style.display = 'block';
+
+            // 更新导航高亮
+            const items = document.querySelectorAll('.nav-item');
+            items.forEach(item => item.classList.remove('active'));
+            const activeItem = document.querySelector(`.nav-item[onclick="showSection('${id}')"]`);
+            activeItem.classList.add('active');
+        }
+
+        // 搜索内容（覆盖常见问题关键词）
+        function searchContent(keyword) {
+            if (!keyword.trim()) {
+                // 搜索框为空时默认显示招募介绍
+                showSection('recruit-intro');
+                return;
+            }
+
+            const sections = document.querySelectorAll('.content-section');
+            let hasMatch = false;
+            sections.forEach(section => {
+                const text = section.textContent.toLowerCase();
+                if (text.includes(keyword.toLowerCase())) {
+                    section.style.display = 'block';
+                    hasMatch = true;
+                } else {
+                    section.style.display = 'none';
+                }
+            });
+
+            // 无匹配结果时提示
+            if (!hasMatch) {
+                alert(`未找到包含“${keyword}”的招募相关内容`);
+                showSection('recruit-intro'); // 回到默认页面
+            }
+        }
+
+        // 表单提交（招募专属）
+        function submitForm(event) {
+            event.preventDefault(); // 阻止默认提交
+
+            const name = document.getElementById('name').value;
+            const phone = document.getElementById('phone').value;
+
+            // 模拟提交成功提示
+            alert(`恭喜${name}！您的志愿者报名信息已提交成功，工作人员将在1-3个工作日内通过${phone}与您联系，请保持电话畅通。`);
+            
+            // 重置表单
+            document.getElementById('recruitForm').reset();
+        }
+    </script>
+</body>
+</html>

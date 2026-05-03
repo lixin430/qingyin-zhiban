@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>志愿者登录/注册 · 智伴晚晴</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    }
+
+    /* 返回按钮样式 */
+    .back-btn {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #fff;
+      color: #2e7d32;
+      border: 2px solid #2e7d32;
+      font-size: 24px;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 998;
+      box-shadow: 0 3px 8px rgba(46, 125, 50, 0.2);
+      transition: all 0.3s ease;
+    }
+    .back-btn:hover {
+      background: #2e7d32;
+      color: #fff;
+      transform: scale(1.05);
+    }
+
+    /* 安全区域适配 */
+    body {
+      background: #f8fafc;
+      color: #333;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px 15px;
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-top: calc(20px + env(safe-area-inset-top));
+      position: relative;
+    }
+
+    /* 容器样式 */
+    .login-container {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 900px;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+      overflow: hidden;
+      margin-top: 20px;
+    }
+
+    /* 表单容器 */
+    .form-wrap {
+      flex: 1;
+      padding: 35px 25px;
+    }
+    .login-form { display: block; }
+    .register-form { display: none; }
+
+    /* 表单头部通用样式 */
+    .form-header {
+      margin-bottom: 30px;
+      text-align: center;
+    }
+    .form-header h1 {
+      font-size: 26px;
+      font-weight: bold;
+      color: #2e7d32;
+    }
+    .form-header p {
+      color: #666;
+      margin-top: 8px;
+      font-size: 16px;
+    }
+
+    /* 表单组样式 */
+    .form-group {
+      margin-bottom: 22px;
+    }
+    label {
+      display: block;
+      font-size: 18px;
+      margin-bottom: 10px;
+      font-weight: bold;
+      color: #2e7d32;
+    }
+    label.required::after {
+      content: " *";
+      color: #e91e63;
+    }
+
+    /* 验证码输入行样式 */
+    .captcha-row {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+    .captcha-input {
+      flex: 7;
+    }
+    .get-captcha-btn {
+      flex: 3;
+      padding: 18px 10px;
+      font-size: 16px;
+      font-weight: bold;
+      background: #2196F3;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+    }
+    .get-captcha-btn:disabled {
+      background: #cccccc;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .get-captcha-btn:hover:not(:disabled) {
+      background: #1976D2;
+    }
+
+    /* 输入框通用样式 */
+    input, select {
+      width: 100%;
+      padding: 18px 16px;
+      font-size: 18px;
+      border: 2px solid #e0e6e3;
+      border-radius: 12px;
+      outline: none;
+      background: #fdfdfd;
+    }
+    input::placeholder, select::placeholder {
+      color: #b0b9b5;
+      font-size: 16px;
+    }
+    input:focus, select:focus {
+      border-color: #4CAF50;
+      box-shadow: 0 0 0 4px rgba(76, 175, 80, 0.2);
+    }
+
+    /* 服务意向多选区 */
+    .service-intent {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .intent-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 15px;
+      border: 2px solid #e0e6e3;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .intent-item input {
+      width: 20px;
+      height: 20px;
+      padding: 0;
+    }
+    .intent-item:hover {
+      border-color: #4CAF50;
+    }
+
+    /* 选项区（登录页） */
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 16px;
+      margin-bottom: 25px;
+    }
+    .remember {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .remember input {
+      width: 20px;
+      height: 20px;
+      padding: 0;
+    }
+    .forgot-pwd {
+      text-align: right;
+    }
+    .forgot-pwd a {
+      color: #2196F3;
+      text-decoration: none;
+    }
+    .forgot-pwd a:hover {
+      text-decoration: underline;
+    }
+
+    /* 按钮通用样式 */
+    .btn {
+      width: 100%;
+      padding: 18px;
+      font-size: 20px;
+      font-weight: bold;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    .btn-login {
+      background: linear-gradient(90deg, #4CAF50, #2e7d32);
+      color: white;
+    }
+    .btn-register {
+      background: linear-gradient(90deg, #FF7043, #FF5722); /* 匹配图片橙色提交按钮 */
+      color: white;
+    }
+    .btn:hover {
+      opacity: 0.9;
+    }
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    /* 新增：实名认证上传区域样式（匹配图片） */
+    .idcard-upload {
+      border: 2px dashed #e0e6e3;
+      border-radius: 12px;
+      padding: 30px 15px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.3s ease;
+    }
+    .idcard-upload:hover {
+      border-color: #4CAF50;
+    }
+    .idcard-upload .icon {
+      font-size: 32px;
+      color: #b0b9b5;
+      margin-bottom: 10px;
+    }
+    .idcard-upload p {
+      font-size: 16px;
+      color: #666;
+    }
+
+    /* 新增：人脸核验按钮样式（匹配图片） */
+    .face-check-btn {
+      width: 100%;
+      padding: 18px;
+      font-size: 20px;
+      font-weight: bold;
+      background: #2e7d32; /* 匹配图片绿色按钮 */
+      color: white;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 10px rgba(46, 125, 50, 0.2);
+    }
+    .face-check-btn:hover {
+      background: #219653;
+    }
+
+    /* 切换链接区 */
+    .toggle-link {
+      text-align: center;
+      margin-top: 28px;
+      font-size: 16px;
+    }
+    .toggle-link a {
+      color: #2196F3;
+      text-decoration: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .toggle-link a:hover {
+      text-decoration: underline;
+    }
+
+    /* 右侧Banner区 */
+    .login-banner {
+      flex: 1;
+      background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 30px 25px;
+      text-align: center;
+      color: #2e7d32;
+    }
+    .login-banner h2 {
+      font-size: 22px;
+      margin-bottom: 12px;
+    }
+    .login-banner p {
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    /* PC端适配 */
+    @media (min-width: 768px) {
+      body {
+        align-items: center;
+      }
+      .login-container {
+        flex-direction: row;
+        margin-top: 0;
+      }
+      .form-wrap {
+        padding: 40px;
+      }
+      .form-header {
+        text-align: left;
+      }
+      .form-header h1 {
+        font-size: 28px;
+      }
+      .options {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .login-banner {
+        padding: 40px;
+      }
+    }
+
+    /* 超小屏适配 */
+    @media (max-width: 320px) {
+      .back-btn {
+        width: 55px;
+        height: 55px;
+        font-size: 22px;
+        top: 15px;
+        left: 15px;
+      }
+      .form-header h1 {
+        font-size: 24px;
+      }
+      input, select, .btn {
+        font-size: 17px;
+      }
+      .get-captcha-btn {
+        font-size: 14px;
+      }
+      .login-banner h2 {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 返回按钮 -->
+  <button class="back-btn" onclick="goBack()" title="返回身份选择页面">←</button>
+
+  <div class="login-container">
+    <!-- 登录/注册表单容器 -->
+    <div class="form-wrap">
+      <!-- 登录表单（默认显示） -->
+      <div class="login-form">
+        <div class="form-header">
+          <h1>志愿者登录</h1>
+          <p>欢迎回到智伴晚晴 · 青年助老驿站</p>
+        </div>
+
+        <div class="form-group">
+          <label class="required" for="login-phone">手机号</label>
+          <input type="tel" id="login-phone" placeholder="请输入您的手机号" autocomplete="tel" maxlength="11" />
+        </div>
+
+        <div class="form-group">
+          <label class="required" for="login-pwd">密码</label>
+          <!-- 修改1：登录密码框提示改为“请输入6位数字密码” -->
+          <input type="password" id="login-pwd" placeholder="请输入6位数字密码" autocomplete="current-password" />
+        </div>
+
+        <div class="form-group">
+          <label class="required">验证码</label>
+          <div class="captcha-row">
+            <input type="text" id="login-captcha" class="captcha-input" placeholder="请输入6位短信验证码" maxlength="6" inputmode="numeric" />
+            <button class="get-captcha-btn" id="get-login-captcha" onclick="getLoginCaptcha()">获取验证码</button>
+          </div>
+        </div>
+
+        <div class="options">
+          <label class="remember">
+            <input type="checkbox" id="remember" /> 记住密码
+          </label>
+          <div class="forgot-pwd">
+            <a onclick="alert('跳转至找回密码页面')">忘记密码？</a>
+          </div>
+        </div>
+
+        <button class="btn btn-login" onclick="handleLogin()">立即登录</button>
+
+        <div class="toggle-link">
+          <span>没有账号？</span>
+          <a onclick="toggleForm('register')">立即注册</a>
+          <span>|</span>
+          <a onclick="window.location.href='admin.html'">管理员登录</a>
+        </div>
+      </div>
+
+      <!-- 注册表单（默认隐藏） -->
+      <div class="register-form">
+        <div class="form-header">
+          <h1>志愿者注册</h1>
+          <p>加入我们，一起为长辈传递温暖</p>
+        </div>
+
+        <!-- 基础信息 -->
+        <div class="form-group">
+          <label class="required" for="reg-name">姓名</label>
+          <input type="text" id="reg-name" placeholder="请输入您的真实姓名" autocomplete="name" />
+        </div>
+
+        <div class="form-group">
+          <label class="required" for="reg-phone">手机号</label>
+          <input type="tel" id="reg-phone" placeholder="请输入您的手机号" autocomplete="tel" maxlength="11" />
+        </div>
+
+        <div class="form-group">
+          <label class="required" for="reg-idcard">身份证号</label>
+          <input type="text" id="reg-idcard" placeholder="请输入18位身份证号" maxlength="18" />
+        </div>
+
+        <div class="form-group">
+          <label class="required" for="reg-pwd">设置密码</label>
+          <!-- 修改2：注册密码框提示改为“请设置6位数字密码” -->
+          <input type="password" id="reg-pwd" placeholder="请设置6位数字密码" />
+        </div>
+
+        <!-- 注册验证码输入行 -->
+        <div class="form-group">
+          <label class="required">验证码</label>
+          <div class="captcha-row">
+            <input type="text" id="reg-captcha" class="captcha-input" placeholder="请输入6位短信验证码" maxlength="6" inputmode="numeric" />
+            <button class="get-captcha-btn" id="get-reg-captcha" onclick="getRegCaptcha()">获取验证码</button>
+          </div>
+        </div>
+
+        <!-- 服务意向 -->
+        <div class="form-group">
+          <label class="required">服务意向</label>
+          <div class="service-intent">
+            <label class="intent-item">
+              <input type="checkbox" name="intent" value="life" /> 手机教学
+            </label>
+            <label class="intent-item">
+              <input type="checkbox" name="intent" value="tech" /> 生活服务
+            </label>
+            <label class="intent-item">
+              <input type="checkbox" name="intent" value="chat" /> 家电维修
+            </label>
+            <label class="intent-item">
+              <input type="checkbox" name="intent" value="other" /> 健康陪伴
+            </label>
+          </div>
+        </div>
+
+        <!-- 注册地区 -->
+        <div class="form-group">
+          <label class="required" for="reg-area">注册地区</label>
+          <select id="reg-area">
+            <option value="">请选择您的服务地区</option>
+            <option value="beijing">北京市</option>
+            <option value="shanghai">上海市</option>
+            <option value="guangdong">广东省</option>
+            <option value="other">其他地区</option>
+          </select>
+        </div>
+
+        <!-- 新增：实名认证（身份证上传）- 匹配图片样式 -->
+        <div class="form-group">
+          <label class="required">实名认证（身份证）</label>
+          <div class="idcard-upload" onclick="uploadIdcard()">
+            <div class="icon">📄</div>
+            <p>点击上传身份证正反面照片</p>
+          </div>
+        </div>
+
+        <!-- 新增：人脸核验 - 匹配图片样式 -->
+        <div class="form-group">
+          <label class="required">人脸核验</label>
+          <button class="face-check-btn" onclick="startFaceCheck()">开始人脸识别核验</button>
+        </div>
+
+        <!-- 提交注册按钮（改为图片橙色样式） -->
+        <button class="btn btn-register" onclick="handleRegister()">提交注册</button>
+
+        <div class="toggle-link">
+          <span>已有账号？</span>
+          <a onclick="toggleForm('login')">返回登录</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 主题Banner区 -->
+    <div class="login-banner">
+      <h2>💡 青春担当 · 数字助老</h2>
+      <p>用你的技能，为长辈撑起一片数字晴空。<br/>每一次服务，都是温暖的传递。</p>
+    </div>
+  </div>
+
+  <script>
+    // 全局变量：存储验证码和过期时间
+    let loginCaptcha = '';        // 登录验证码
+    let loginCaptchaExpire = 0;   // 登录验证码过期时间（时间戳）
+    let regCaptcha = '';          // 注册验证码
+    let regCaptchaExpire = 0;     // 注册验证码过期时间（时间戳）
+    // 新增：实名认证状态标记（确保注册严谨性）
+    let isIdcardUploaded = false; // 身份证是否上传完成
+    let isFaceChecked = false;    // 人脸是否核验通过
+
+    // 返回首页
+    function goBack() {
+      window.location.href = 'index.html';
+    }
+
+    // 切换登录/注册表单
+    function toggleForm(type) {
+      const loginForm = document.querySelector('.login-form');
+      const registerForm = document.querySelector('.register-form');
+      if (type === 'login') {
+        loginForm.style.display = 'block';
+        registerForm.style.display = 'none';
+      } else {
+        loginForm.style.display = 'none';
+        registerForm.style.display = 'block';
+      }
+    }
+
+    // 生成6位随机数字验证码
+    function generateCaptcha() {
+      return Math.floor(100000 + Math.random() * 900000).toString();
+    }
+
+    // 倒计时函数（60秒）
+    function startCountdown(btn) {
+      let count = 60;
+      btn.disabled = true;
+      btn.textContent = `${count}秒后重新获取`;
+      
+      const timer = setInterval(() => {
+        count--;
+        btn.textContent = `${count}秒后重新获取`;
+        
+        if (count <= 0) {
+          clearInterval(timer);
+          btn.disabled = false;
+          btn.textContent = '获取验证码';
+        }
+      }, 1000);
+    }
+
+    // 获取登录验证码
+    function getLoginCaptcha() {
+      const phone = document.getElementById('login-phone').value;
+      const btn = document.getElementById('get-login-captcha');
+
+      // 验证手机号格式
+      if (!phone) {
+        alert('请先输入手机号');
+        return;
+      }
+      if (!/^1[3-9]\d{9}$/.test(phone)) {
+        alert('请输入正确的11位手机号');
+        return;
+      }
+
+      // 生成验证码
+      loginCaptcha = generateCaptcha();
+      // 设置过期时间：当前时间 + 5分钟（300000毫秒）
+      loginCaptchaExpire = Date.now() + 5 * 60 * 1000;
+
+      // 模拟发送短信提示
+      const smsTip = `【智伴晚晴】验证码：${loginCaptcha}（有效期5分钟）。您正在使用短信验证码登录功能，验证码提供他人可能导致账号被盗，请勿转发或泄漏。`;
+      alert(`✅ 短信已发送：\n${smsTip}`);
+
+      // 启动倒计时
+      startCountdown(btn);
+    }
+
+    // 获取注册验证码
+    function getRegCaptcha() {
+      const phone = document.getElementById('reg-phone').value;
+      const btn = document.getElementById('get-reg-captcha');
+
+      // 验证手机号格式
+      if (!phone) {
+        alert('请先输入手机号');
+        return;
+      }
+      if (!/^1[3-9]\d{9}$/.test(phone)) {
+        alert('请输入正确的11位手机号');
+        return;
+      }
+
+      // 生成验证码
+      regCaptcha = generateCaptcha();
+      // 设置过期时间：当前时间 + 5分钟
+      regCaptchaExpire = Date.now() + 5 * 60 * 1000;
+
+      // 模拟发送短信提示
+      const smsTip = `【智伴晚晴】验证码：${regCaptcha}（有效期5分钟）。您正在使用短信验证码登录功能，验证码提供他人可能导致账号被盗，请勿转发或泄漏。`;
+      alert(`✅ 短信已发送：\n${smsTip}`);
+
+      // 启动倒计时
+      startCountdown(btn);
+    }
+
+    // 登录逻辑
+    function handleLogin() {
+      const phone = document.getElementById('login-phone').value;
+      const pwd = document.getElementById('login-pwd').value;
+      const captcha = document.getElementById('login-captcha').value;
+
+      // 空值验证
+      if (!phone || !pwd || !captcha) {
+        alert('请填写完整登录信息');
+        return;
+      }
+
+      // 手机号格式验证
+      if (!/^1[3-9]\d{9}$/.test(phone)) {
+        alert('请输入正确的11位手机号');
+        return;
+      }
+
+      // 修改3：登录密码验证 - 必须是6位纯数字
+      const pwdReg = /^\d{6}$/;
+      if (!pwdReg.test(pwd)) {
+        alert('密码必须为6位纯数字，请重新输入');
+        document.getElementById('login-pwd').focus();
+        return;
+      }
+
+      // 验证码格式验证
+      if (captcha.length !== 6 || !/^\d{6}$/.test(captcha)) {
+        alert('验证码应为6位数字');
+        return;
+      }
+
+      // 验证码有效期和正确性验证
+      if (!loginCaptcha) {
+        alert('请先获取验证码');
+        return;
+      }
+      if (Date.now() > loginCaptchaExpire) {
+        alert('验证码已过期，请重新获取');
+        return;
+      }
+      if (captcha !== loginCaptcha) {
+        alert('验证码输入错误，请重新输入');
+        return;
+      }
+
+      window.location.href = 'volunteer1.html';
+    }
+
+    // 新增：身份证上传函数（模拟）
+    function uploadIdcard() {
+      // 实际开发中此处是文件选择/上传接口
+      alert('已唤起文件选择器，请选择身份证正反面照片上传');
+      isIdcardUploaded = true; // 标记上传完成
+    }
+
+    // 新增：人脸核验函数（模拟）
+    function startFaceCheck() {
+      // 实际开发中此处是人脸核验接口
+      alert('已唤起人脸识别，请按提示完成核验');
+      isFaceChecked = true; // 标记核验通过
+    }
+
+    // 注册逻辑（强化严谨性）
+    function handleRegister() {
+      const name = document.getElementById('reg-name').value;
+      const phone = document.getElementById('reg-phone').value;
+      const idcard = document.getElementById('reg-idcard').value;
+      const pwd = document.getElementById('reg-pwd').value;
+      const captcha = document.getElementById('reg-captcha').value;
+      const intent = document.querySelectorAll('input[name="intent"]:checked');
+      const area = document.getElementById('reg-area').value;
+
+      // 1. 空值验证
+      if (!name || !phone || !idcard || !pwd || !captcha || intent.length === 0 || !area) {
+        alert('请填写完整注册信息，并至少选择一项服务意向');
+        return;
+      }
+
+      // 2. 手机号格式验证
+      if (!/^1[3-9]\d{9}$/.test(phone)) {
+        alert('请输入正确的11位手机号');
+        return;
+      }
+
+      // 3. 身份证号严谨验证（18位，支持最后一位X/x）
+      const idcardReg = /^\d{17}[\dXx]$/;
+      if (!idcardReg.test(idcard)) {
+        alert('请输入正确的18位身份证号（最后一位可包含X/x）');
+        return;
+      }
+
+      // 修改4：注册密码验证 - 替换原有6-16位验证，改为必须6位纯数字
+      const pwdReg = /^\d{6}$/;
+      if (!pwdReg.test(pwd)) {
+        alert('密码必须为6位纯数字，请重新设置');
+        document.getElementById('reg-pwd').focus();
+        return;
+      }
+
+      // 5. 验证码验证
+      if (captcha.length !== 6 || !/^\d{6}$/.test(captcha)) {
+        alert('验证码应为6位数字');
+        return;
+      }
+      if (!regCaptcha) {
+        alert('请先获取验证码');
+        return;
+      }
+      if (Date.now() > regCaptchaExpire) {
+        alert('验证码已过期，请重新获取');
+        return;
+      }
+      if (captcha !== regCaptcha) {
+        alert('验证码输入错误，请重新输入');
+        return;
+      }
+
+      // 6. 实名认证（上传+核验）验证
+      if (!isIdcardUploaded) {
+        alert('请先上传身份证正反面照片');
+        return;
+      }
+      if (!isFaceChecked) {
+        alert('请先完成人脸核验');
+        return;
+      }
+
+      alert('✅ 注册信息提交成功！等待管理员审核后即可登录');
+      toggleForm('login');
+    }
+
+    // 页面加载后聚焦登录手机号
+    window.onload = function() {
+      document.getElementById('login-phone').focus();
+    };
+  </script>
+</body>
+</html>

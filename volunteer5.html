@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+		<title>志愿者指南</title>
+		<!-- 改用国内CDN，提升移动端加载速度 -->
+		<script src="https://cdn.bootcdn.net/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+		<script src="https://cdn.bootcdn.net/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+		<!-- 新增：FileSaver.js 解决移动端图片下载 -->
+		<script src="https://cdn.bootcdn.net/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+		<style>
+			/* ============= 全局样式 ============= */
+			* {
+				margin: 0;
+				padding: 0;
+				box-sizing: border-box;
+			}
+			
+			:root {
+				--primary-green: #29b67d;
+				--text-main: #333;
+				--bg-light: #f8f9fa;
+				--border-color: #ddd;
+				--shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+				--font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+			}
+			
+			body {
+				font-family: var(--font-family);
+				background-color: var(--bg-light);
+				color: var(--text-main);
+				line-height: 1.6;
+				padding: 1rem;
+			}
+			
+			.container {
+				max-width: 1200px;
+				margin: 0 auto;
+				padding: 0 1rem;
+			}
+			
+			/* ========== 标题+返回按钮容器 ========== */
+			.title-header {
+				position: relative;
+				margin-bottom: 1.5rem;
+			}
+			
+			/* ========== 返回按钮样式 ========== */
+			.back-btn {
+				position: absolute;
+				left: 0;
+				top: 50%;
+				transform: translateY(-50%);
+				padding: 0.6rem 1.2rem;
+				background: var(--primary-green);
+				color: white;
+				border: none;
+				border-radius: 6px;
+				cursor: pointer;
+				font-size: 0.95rem;
+				transition: background 0.2s ease;
+				min-width: 100px;
+			}
+			
+			.back-btn:hover {
+				background: #1e8a5c;
+			}
+			
+			/* ============= 页面标题 ============= */
+			.page-title {
+				font-size: 1.8rem;
+				text-align: center;
+				color: var(--primary-green);
+				margin: 0;
+				padding: 0.5rem 0;
+			}
+			
+			/* ============= 布局：左右两栏 ============= */
+			.layout {
+				display: flex;
+				gap: 2rem;
+				margin-bottom: 2rem;
+				flex-wrap: wrap;
+			}
+			
+			.sidebar {
+				flex: 1;
+				min-width: 200px;
+				order: 1;
+			}
+			
+			.main-content {
+				flex: 3;
+				min-width: 300px;
+				order: 2;
+			}
+			
+			/* ============= 目录导航 ============= */
+			.nav-menu {
+				list-style: none;
+				padding: 0;
+			}
+			
+			.nav-item {
+				padding: 0.8rem 1rem;
+				background: white;
+				border: 1px solid var(--border-color);
+				border-radius: 8px;
+				cursor: pointer;
+				transition: all 0.2s ease;
+				margin-bottom: 0.5rem;
+				font-weight: 500;
+			}
+			
+			.nav-item:hover {
+				background: #e8f5e8;
+			}
+			
+			.nav-item.active {
+				background: var(--primary-green);
+				color: white;
+				border-color: var(--primary-green);
+			}
+			
+			/* ============= 搜索框（移至右侧顶部） ============= */
+			.search-bar {
+				width: 100%;
+				padding: 0.6rem;
+				border: 1px solid var(--border-color);
+				border-radius: 6px;
+				font-size: 0.95rem;
+				margin-bottom: 1.5rem;
+			}
+			
+			/* ============= 内容区域 ============= */
+			.content-section {
+				background: white;
+				border-radius: 12px;
+				padding: 1.5rem;
+				box-shadow: var(--shadow);
+				margin-bottom: 1.5rem;
+			}
+			
+			.section-title {
+				font-size: 1.3rem;
+				margin-bottom: 1rem;
+				color: var(--primary-green);
+				border-bottom: 2px solid var(--primary-green);
+				padding-bottom: 0.3rem;
+			}
+			
+			.paragraph {
+				margin-bottom: 1rem;
+				font-size: 0.95rem;
+			}
+			
+			/* ============= 视频区域（修复横屏放大只显示中间的问题） ============= */
+			.video-container {
+				position: relative;
+				width: 100%;
+				height: 450px;
+				margin-top: 1rem;
+				border-radius: 8px;
+				overflow: hidden;
+				background: #000;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				color: white;
+				font-size: 0.9rem;
+				text-align: center;
+			}
+			
+			.video-placeholder {
+				padding: 1rem;
+			}
+			
+			.video-list {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+				gap: 1.5rem;
+				margin-top: 1rem;
+			}
+			
+			/* 核心修改：视频容器强制16:9比例，避免拉伸 */
+			.video-item {
+				background: #f0f0f0;
+				border-radius: 8px;
+				text-align: center;
+				position: relative;
+				width: 100%;
+				padding: 1rem;
+				padding-top: 56.25%; /* 16:9 标准比例，核心修复点1 */
+				overflow: hidden;
+			}
+			
+			/* 核心修改：视频完整显示，不裁剪，适配全屏 */
+			.video-item video {
+				position: absolute;
+				top: 0;
+				left: 0;
+				width: 100%;
+				height: 100%;
+				object-fit: contain; /* 核心修复点2：完整显示，替换原来的cover */
+				object-position: center;
+				background: #000;
+				border-radius: 8px;
+				display: block;
+			}
+			
+			/* ============= 下载链接 ============= */
+			.download-links {
+				display: flex;
+				gap: 1rem;
+				flex-wrap: wrap;
+				margin-top: 1rem;
+			}
+			
+			.download-btn {
+				padding: 0.6rem 1.2rem;
+				background: var(--primary-green);
+				color: white;
+				border: none;
+				border-radius: 6px;
+				cursor: pointer;
+				font-size: 0.95rem;
+				transition: background 0.2s ease;
+			}
+			
+			.download-btn:hover {
+				background: #1e8a5c;
+			}
+			
+			/* ============= 移动端适配强化 ============= */
+			@media (max-width: 768px) {
+				.back-btn {
+					position: relative;
+					left: unset;
+					top: unset;
+					transform: unset;
+					width: 100%;
+					margin-bottom: 0.8rem;
+				}
+			
+				.title-header {
+					margin-bottom: 1rem;
+				}
+			
+				.layout {
+					flex-direction: column;
+				}
+			
+				.sidebar {
+					order: 1;
+					margin-bottom: 1rem;
+				}
+			
+				.main-content {
+					order: 2;
+				}
+			
+				.video-container {
+					height: 200px; /* 进一步缩小移动端视频高度 */
+				}
+			
+				/* 移动端下载按钮全屏宽度 */
+				.download-btn {
+					width: 100%;
+					margin-bottom: 0.5rem;
+				}
+			
+				.download-links {
+					flex-direction: column;
+					gap: 0.5rem;
+				}
+			
+				/* 核心修复点3：强制移动端全屏视频完整显示 */
+				video:-webkit-full-screen {
+					object-fit: contain !important;
+					width: 100% !important;
+					height: 100% !important;
+				}
+				video:fullscreen {
+					object-fit: contain !important;
+					width: 100% !important;
+					height: 100% !important;
+				}
+			}
+			
+			/* ========== 临时PDF模板容器（移动端可见，避免渲染失败） ========== */
+			.temp-pdf-container {
+				position: fixed;
+				top: 0;
+				left: 0;
+				width: 100%;
+				height: 100%;
+				background: rgba(0,0,0,0.85);
+				z-index: 9999;
+				display: flex;
+				flex-direction: column;
+				justify-content: center;
+				align-items: center;
+				padding: 1rem;
+				visibility: hidden;
+				opacity: 0;
+				transition: all 0.3s ease;
+			}
+			
+			.temp-pdf-container.show {
+				visibility: visible;
+				opacity: 1;
+			}
+			
+			.temp-pdf-inner {
+				background: white;
+				width: 100%;
+				max-width: 500px;
+				border-radius: 8px;
+				overflow: hidden;
+				padding: 1rem;
+			}
+			
+			.loading-tip {
+				color: white;
+				text-align: center;
+				font-size: 1rem;
+				margin-bottom: 1rem;
+				z-index: 10000;
+			}
+			
+			/* 新增：生成的图片样式，确保长按可保存 */
+			.generated-img {
+				width: 100%;
+				height: auto;
+				border-radius: 8px;
+				-webkit-user-select: none;
+				user-select: none;
+				pointer-events: auto; /* 关键：允许长按触发保存 */
+			}
+			
+			/* 新增：下载图片按钮样式 */
+			.save-img-btn {
+				width: 100%;
+				padding: 0.8rem;
+				background: var(--primary-green);
+				color: white;
+				border: none;
+				border-radius: 6px;
+				font-size: 1rem;
+				margin-top: 1rem;
+				cursor: pointer;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="container">
+			<!-- ========== 标题+返回按钮容器 ========== -->
+			<div class="title-header">
+				<button class="back-btn" onclick="goBack()">← 返回首页</button>
+				<h1 class="page-title">志愿者指南</h1>
+			</div>
+
+			<!-- 布局：左侧目录 + 右侧内容 -->
+			<div class="layout">
+				<!-- 左侧：目录导航 -->
+				<div class="sidebar">
+					<ul class="nav-menu">
+						<li class="nav-item active" onclick="showSection('service-norms')">服务规范</li>
+						<li class="nav-item" onclick="showSection('faq')">常见问题</li>
+						<li class="nav-item" onclick="showSection('training-video')">培训视频</li>
+						<li class="nav-item" onclick="showSection('download-center')">下载中心</li>
+					</ul>
+				</div>
+
+				<!-- 右侧：内容区域 -->
+				<div class="main-content">
+					<!-- 搜索框（移至右侧顶部） -->
+					<input type="text" class="search-bar" placeholder="输入关键词搜索..." oninput="searchContent(this.value)">
+
+					<!-- 服务规范 -->
+					<div id="service-norms" class="content-section" style="display: block;">
+						<h2 class="section-title">服务规范</h2>
+						<h3 style="margin: 1rem 0 0.5rem 0; font-size: 1.1rem; color: var(--text-main);">一、上门礼仪规范</h3>
+						<div class="paragraph">
+							<strong>1.预约与到达：</strong>提前1-2天通过平台确认服务时间，出发前30分钟再次短信提醒老人；若遇特殊情况无法按时到达，需提前1小时告知平台及老人，并协商调整时间。
+						</div>
+						<div class="paragraph">
+							<strong>2.进门准备：</strong>按门铃或轻敲门（3次，每次间隔2秒），等待老人开门；进门时主动出示志愿者证件，微笑问候“您好，我是XX平台的志愿者XXX，今天来为您提供XX服务”。
+						</div>
+						<div class="paragraph">
+							<strong>3. 服务中礼仪：</strong>不随意翻动老人物品，不坐老人床铺，不使用老人的私人用品（如水杯、毛巾）；服务过程中保持专注，不接打私人电话，不玩手机。
+						</div>
+						<div class="paragraph">
+							<strong>4. 离开礼仪：</strong>服务结束后主动整理现场，恢复物品原位；告知老人“服务已完成，您有任何问题可以随时联系平台”，并礼貌道别“再见，祝您生活愉快”。
+						</div>
+						<h3 style="margin: 1rem 0 0.5rem 0; font-size: 1.1rem; color: var(--text-main);">二、方言沟通技巧</h3>
+						<div class="paragraph">
+							<strong>1. 基础原则：</strong>优先使用普通话，若老人听不懂普通话，可尝试使用当地常用方言词汇；语速放慢至每分钟80-100字，发音清晰，避免使用俚语或网络热词。
+						</div>
+						<div class="paragraph">
+							<strong>2. 常用场景话术：</strong>
+							<ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+								<li>问候：“阿婆/阿公，我来看您啦”</li>
+								<li>询问需求：“您今天需要我帮您做什么呀？”</li>
+								<li>确认理解：“您听懂我讲的意思了吗？”</li>
+							</ul>
+						</div>
+						<div class="paragraph">
+							<strong>3. 应急处理：</strong>若完全听不懂方言，可通过手写、手势或联系平台客服协助翻译，避免强行沟通导致误解。
+						</div>
+						<h3 style="margin: 1rem 0 0.5rem 0; font-size: 1.1rem; color: var(--text-main);">三、适老沟通禁忌</h3>
+						<div class="paragraph">
+							<strong>1. 话题禁忌：</strong>不询问老人年龄、健康状况、家庭收入、子女婚姻等隐私问题；不谈论“死亡”“生病”等负面话题，不对比老人与其他同龄人的生活状态。
+						</div>
+						<div class="paragraph">
+							<strong>2.行为禁忌：</strong>不打断老人说话，不否定老人的观点（如“您说得不对”），不催促老人（如“您快点说”）；避免使用命令式语气，多用商量的口吻（如“我们试试这样好不好？”）。
+						</div>
+						<div class="paragraph">
+							<strong>3. 态度禁忌：</strong>不表现出不耐烦、轻视或怜悯的态度；不与老人争执，若意见不合，可先倾听再委婉表达观点。
+						</div>
+						<h3 style="margin: 1rem 0 0.5rem 0; font-size: 1.1rem; color: var(--text-main);">四、服务安全规范</h3>
+						<div class="paragraph">
+							<strong>1.人身安全：</strong>服务过程中注意观察老人的身体状况，若发现老人出现头晕、胸闷等不适症状，立即停止服务并联系平台或急救中心；不提供超出自身能力范围的服务（如搬运重物、医疗护理）。
+						</div>
+						<div class="paragraph">
+							<strong>2. 财产安全：</strong>不接触老人的现金、银行卡、贵重物品等；若老人主动赠送财物，需礼貌拒绝，并说明“我们是志愿者，不能收取任何报酬”。
+						</div>
+					</div>
+
+					<!-- 常见问题 -->
+					<div id="faq" class="content-section" style="display: none;">
+						<h2 class="section-title">常见问题</h2>
+						<div class="paragraph">
+							<strong>Q1：如何成为志愿者？</strong><br>
+							A：登录平台官网或APP → 点击“志愿者报名” → 填写个人信息（姓名、身份证、联系方式、服务意向等） → 提交审核 → 3个工作日内收到审核结果通知 →审核通过后参加线上培训并完成考核 → 正式成为注册志愿者。
+						</div>
+						<div class="paragraph">
+							<strong>Q2：培训方式有哪些？</strong><br>
+							A：主要包括：① 线上视频课程（包含服务规范、沟通技巧、应急处理等内容，支持倍速播放）；② 线下实操培训（每月1次，由资深志愿者带领模拟服务场景）；③季度经验分享会（邀请优秀志愿者分享服务心得）。
+						</div>
+						<div class="paragraph">
+							<strong>Q3：遇到突发情况怎么办？</strong><br>
+							A：立即停止服务，第一时间联系平台客服（400-123-4567），说明事件详情、老人位置及当前状况；若老人出现紧急健康问题，需同时拨打120急救电话，并在现场等待医护人员到达。
+						</div>
+						<div class="paragraph">
+							<strong>Q4：服务时长如何计算？</strong><br>
+							A：从到达老人家中开始计时，到服务结束离开时结束；服务时长将自动记录在您的个人账号中，可在“我的服务”页面查看明细；若因特殊情况提前结束服务，需在平台提交说明，经审核后确认有效时长。
+						</div>
+						<div class="paragraph">
+							<strong>Q5：如何获取电子荣誉证书？</strong><br>
+							A：当您的累计服务时长达到100小时、200小时、500小时时，平台将自动生成对应等级的电子荣誉证书；您可在“我的证书”页面下载或分享证书，也可申请纸质版证书（需支付邮寄费用）。
+						</div>
+						<div class="paragraph">
+							<strong>Q6：服务评价对我有什么影响？</strong><br>
+							A：服务评价将作为志愿者等级升级、评优评先的重要依据；若连续3次评价为“不满意”，平台将暂停您的服务资格，并要求重新参加培训；若评价优秀，将有机会获得“星级志愿者”称号及额外激励。
+						</div>
+						<div class="paragraph">
+							<strong>Q7：老人提出超出服务范围的需求怎么办？</strong><br>
+							A：礼貌告知老人“这个需求超出了我们的服务范围，我可以帮您联系平台，看看是否有其他资源可以协助您”；不随意承诺无法完成的事情，不私自提供额外服务。
+						</div>
+						<div class="paragraph">
+							<strong>Q8：志愿者等级如何升级？</strong><br>
+							A：等级升级主要依据累计服务时长、服务评价、培训考核成绩等指标：
+							<ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+								<li>一星志愿者：累计服务时长≥100小时</li>
+								<li>二星志愿者：累计服务时长≥300小时，且近6个月评价≥4.8分</li>
+								<li>三星志愿者：累计服务时长≥500小时，且完成高级培训课程</li>
+							</ul>
+						</div>
+					</div>
+
+					<!-- 培训视频 -->
+					<div id="training-video" class="content-section" style="display: none;">
+						<h2 class="section-title">培训视频</h2>
+						<div class="paragraph">
+							观看以下短视频教程，掌握服务技能与注意事项，支持0.5x-2x倍速播放。
+						</div>
+						<div class="video-list">
+							<div class="video-item">
+								<video controls width="100%" height="100%"
+									style="object-fit: cover; border-radius: 8px; background: #000; display: block;"
+									preload="metadata">
+									<source src="img/11.mp4" type="video/mp4">
+									您的浏览器不支持视频播放。
+								</video>
+								<p style="margin-top: 0.5rem; font-weight: bold; text-align: center;">
+									【视频1】上门服务礼仪全流程教学
+								</p>
+							</div>
+							<div class="video-item">
+								<video controls width="100%" height="100%"
+									style="object-fit: cover; border-radius: 8px; background: #000; display: block;"
+									preload="metadata">
+									<source src="img/9.mp4" type="video/mp4">
+									您的浏览器不支持视频播放。
+								</video>
+								<p style="margin-top: 0.5rem; font-weight: bold; text-align: center;">
+									【视频2】方言沟通技巧实战演练
+								</p>
+							</div>
+							<div class="video-item">
+								<video controls width="100%" height="100%"
+									style="object-fit: cover; border-radius: 8px; background: #000; display: block;"
+									preload="metadata">
+									<source src="img/7.mp4" type="video/mp4">
+									您的浏览器不支持视频播放。
+								</video>
+								<p style="margin-top: 0.5rem; font-weight: bold; text-align: center;">
+									【视频3】突发健康状况应急处理
+								</p>
+							</div>
+							<div class="video-item">
+								<video controls width="100%" height="100%"
+									style="object-fit: cover; border-radius: 8px; background: #000; display: block;"
+									preload="metadata">
+									<source src="img/8.mp4" type="video/mp4">
+									您的浏览器不支持视频播放。
+								</video>
+								<p style="margin-top: 0.5rem; font-weight: bold; text-align: center;">
+									【视频4】健康陪伴与心理疏导技巧
+								</p>
+							</div>
+							<div class="video-item">
+								<video controls width="100%" height="100%"
+									style="object-fit: cover; border-radius: 8px; background: #000; display: block;"
+									preload="metadata">
+									<source src="img/10.mp4" type="video/mp4">
+									您的浏览器不支持视频播放。
+								</video>
+								<p style="margin-top: 0.5rem; font-weight: bold; text-align: center;">
+									【视频5】适老沟通禁忌与话术模板
+								</p>
+							</div>
+						</div>
+					</div>
+
+					<!-- 下载中心 -->
+					<div id="download-center" class="content-section" style="display: none;">
+						<h2 class="section-title">下载中心</h2>
+						<div class="paragraph">
+							下载常用表格模板，便于服务记录与应急处理。
+						</div>
+						<div class="download-links">
+							<button class="download-btn" onclick="downloadFile('record-form')">服务记录表（电子版）</button>
+							<button class="download-btn" onclick="downloadFile('emergency-card')">应急联系卡模板</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- ========== 新增：移动端PDF生成临时容器 ========== -->
+		<div class="temp-pdf-container" id="tempPdfContainer">
+			<div class="loading-tip">正在生成图片，请稍候...</div>
+			<div class="temp-pdf-inner" id="tempPdfInner"></div>
+		</div>
+
+		<!-- JavaScript -->
+		<script>
+			// 返回首页
+			function goBack() {
+				window.location.href = 'volunteer1.html';
+			}
+
+			// 切换内容区域
+			function showSection(id) {
+				const sections = document.querySelectorAll('.content-section');
+				sections.forEach(section => section.style.display = 'none');
+				const target = document.getElementById(id);
+				target.style.display = 'block';
+
+				// 更新导航高亮
+				const items = document.querySelectorAll('.nav-item');
+				items.forEach(item => item.classList.remove('active'));
+				const activeItem = document.querySelector(`.nav-item[onclick="showSection('${id}')"]`);
+				activeItem.classList.add('active');
+			}
+
+			// 搜索内容
+			function searchContent(keyword) {
+				if (!keyword.trim()) {
+					showSection('service-norms');
+					return;
+				}
+
+				const sections = document.querySelectorAll('.content-section');
+				sections.forEach(section => {
+					const text = section.textContent.toLowerCase();
+					if (text.includes(keyword.toLowerCase())) {
+						section.style.display = 'block';
+					} else {
+						section.style.display = 'none';
+					}
+				});
+			}
+
+			// 模拟播放视频
+			function playVideo(id) {
+				const videoTitles = [
+					"上门服务礼仪全流程教学",
+					"方言沟通技巧实战演练",
+					"突发健康状况应急处理",
+					"健康陪伴与心理疏导技巧",
+					"适老沟通禁忌与话术模板"
+				];
+				alert(`正在播放：【视频${id}】${videoTitles[id-1]}（支持0.5x-2x倍速播放）`);
+			}
+
+			// ========== 核心修复：移动端图片生成与保存 ==========
+			function downloadFile(filename) {
+				const fileNames = {
+					'record-form': '服务记录表',
+					'emergency-card': '应急联系卡模板'
+				};
+				const imgFileName = `${fileNames[filename]}.png`;
+			
+				const tempContainer = document.getElementById('tempPdfContainer');
+				const tempInner = document.getElementById('tempPdfInner');
+				tempContainer.classList.add('show');
+			
+				// 1. 获取模板HTML
+				let htmlContent = '';
+				if (filename === 'record-form') {
+					htmlContent = getRecordFormHtml();
+				} else if (filename === 'emergency-card') {
+					htmlContent = getEmergencyCardHtml();
+				}
+			
+				// 2. 创建可见的临时渲染容器（关键：确保图片可长按保存）
+				const renderContainer = document.createElement('div');
+				renderContainer.innerHTML = htmlContent;
+				renderContainer.style.position = 'fixed';
+				renderContainer.style.left = '-9999px';
+				renderContainer.style.top = '0';
+				renderContainer.style.width = '500px';
+				renderContainer.style.background = '#fff';
+				document.body.appendChild(renderContainer);
+			
+				// 3. 等待DOM渲染完成
+				setTimeout(() => {
+					const template = renderContainer.querySelector('#record-template, #emergency-template');
+					if (!template) {
+						alert('模板加载失败！');
+						tempContainer.classList.remove('show');
+						document.body.removeChild(renderContainer);
+						return;
+					}
+			
+					// 4. 生成图片（优化移动端参数）
+					html2canvas(template, {
+						scale: 2, // 提高清晰度
+						useCORS: true,
+						allowTaint: true,
+						backgroundColor: '#ffffff',
+						logging: false,
+						timeout: 15000,
+						// 关键：启用跨域和可触摸
+						foreignObjectRendering: false,
+						imageTimeout: 10000
+					}).then(canvas => {
+						// 移除临时渲染容器
+						document.body.removeChild(renderContainer);
+			
+						// 5. 转换为Blob格式（支持下载）
+						canvas.toBlob(function(blob) {
+							// 6. 生成可长按保存的图片
+							const imgUrl = URL.createObjectURL(blob);
+							const img = document.createElement('img');
+							img.src = imgUrl;
+							img.className = 'generated-img';
+							img.alt = fileNames[filename];
+			
+							// 7. 显示图片+保存按钮
+							tempInner.innerHTML = `
+								<div style="text-align: center;">
+									<h3 style="margin-bottom: 1rem; color: #333;">${fileNames[filename]}</h3>
+									${img.outerHTML}
+									<p style="margin: 1rem 0; color: #666; font-size: 0.9rem;">
+										方式1：长按图片 → 选择“保存图片”到相册<br>
+										方式2：点击下方按钮直接下载
+									</p>
+									<button class="save-img-btn" onclick="saveImageToAlbum('${imgUrl}', '${imgFileName}')">
+										下载图片到相册
+									</button>
+									<button class="save-img-btn" style="background: #999; margin-top: 0.5rem;" onclick="closeImageModal()">
+										关闭
+									</button>
+								</div>
+							`;
+			
+							// 隐藏加载提示
+							document.querySelector('.loading-tip').style.display = 'none';
+						}, 'image/png');
+					}).catch(err => {
+						console.error('图片生成失败:', err);
+						document.body.removeChild(renderContainer);
+						tempInner.innerHTML = `<p style="color: red; text-align: center; padding: 2rem;">生成失败，请刷新页面重试</p>`;
+						setTimeout(() => {
+							tempContainer.classList.remove('show');
+						}, 2000);
+					});
+				}, 800);
+			}
+
+			// 保存图片到相册（核心修复）
+			function saveImageToAlbum(imgUrl, fileName) {
+				try {
+					// 适配不同浏览器的下载逻辑
+					if (window.navigator.msSaveBlob) {
+						// IE/Edge
+						window.navigator.msSaveBlob(imgUrl, fileName);
+					} else if (typeof saveAs !== 'undefined') {
+						// 移动端主流浏览器
+						fetch(imgUrl)
+							.then(response => response.blob())
+							.then(blob => {
+								saveAs(blob, fileName);
+								alert('图片已开始下载，请到相册查看！');
+							});
+					} else {
+						// 兜底：创建下载链接
+						const a = document.createElement('a');
+						a.href = imgUrl;
+						a.download = fileName;
+						a.style.display = 'none';
+						document.body.appendChild(a);
+						a.click();
+						document.body.removeChild(a);
+						alert('图片已下载，请到相册查看！');
+					}
+				} catch (e) {
+					alert('下载失败，请长按图片手动保存到相册！');
+				}
+			}
+
+			// 关闭图片弹窗
+			function closeImageModal() {
+				const tempContainer = document.getElementById('tempPdfContainer');
+				tempContainer.classList.remove('show');
+				// 重置加载提示
+				document.querySelector('.loading-tip').style.display = 'block';
+				document.getElementById('tempPdfInner').innerHTML = '';
+			}
+
+			// 服务记录表HTML模板（适配移动端）
+			function getRecordFormHtml() {
+				return `
+					<div id="record-template" style="width: 100%; max-width: 500px; background: #fff; font-family: 'SimSun', '宋体', serif; padding: 15px; box-sizing: border-box;">
+						<div style="text-align: center; margin-top: 20px;">
+							<h1 style="color: #000; font-size: 20px; margin: 0; font-weight: bold;">服务记录表</h1>
+							<p style="color: #666; font-size: 12px; margin: 8px 0 3px 0;">SERVICE RECORD FORM</p>
+							<hr style="width: 120px; border: 1px solid #666; margin: 0 auto;">
+						</div>
+						<div style="margin-top: 20px; padding: 0 15px; font-size: 12px; line-height: 1.8; color: #333;">
+							<div style="display: flex; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 5px;">
+								<span>志愿者姓名：<u style="text-decoration-skip-ink: none;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u></span>
+								<span>服务日期：<u style="text-decoration-skip-ink: none;">&nbsp;&nbsp;</u>年<u style="text-decoration-skip-ink: none;">&nbsp;&nbsp;</u>月<u style="text-decoration-skip-ink: none;">&nbsp;&nbsp;</u>日</span>
+							</div>
+							<div style="display: flex; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 5px;">
+								<span>服务对象：<u style="text-decoration-skip-ink: none;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u></span>
+								<span>服务时长：<u style="text-decoration-skip-ink: none;">&nbsp;&nbsp;</u>小时<u style="text-decoration-skip-ink: none;">&nbsp;&nbsp;</u>分钟</span>
+							</div>
+							<div style="margin-bottom: 8px;">
+								<span>服务地址：<u style="text-decoration-skip-ink: none;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u></span>
+							</div>
+							<div style="margin-bottom: 8px;">
+								<span>服务类型：□生活服务 □手机教学 □健康陪伴 □家电维修 □其他<u style="text-decoration-skip-ink: none;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u></span>
+							</div>
+							<div style="margin-bottom: 8px;">
+								<span>服务内容：<u style="text-decoration-skip-ink: none;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u></span>
+							</div>
+							<div style="margin-bottom: 8px; height: 60px; border: 1px solid #999; padding: 5px;">
+								<span style="font-size: 10px; color: #666;">服务过程与老人反馈：<br>（请详细记录服务过程、老人的需求及反馈意见）</span>
+							</div>
+							<div style="display: flex; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 5px;">
+								<span>老人签字：<u style="text-decoration-skip-ink: none;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u></span>
+								<span>志愿者签字：<u style="text-decoration-skip-ink: none;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u></span>
+							</div>
+							<div style="margin-bottom: 8px;">
+								<span>备注：<u style="text-decoration-skip-ink: none;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u></span>
+							</div>
+						</div>
+						<div style="margin-top: 15px; font-size: 10px; text-align: center; color: #666;">
+							此表由志愿者服务平台统一印制，服务完成后需及时上传至系统存档
+						</div>
+					</div>
+				`;
+			}
+
+			// 应急联系卡HTML模板（适配移动端）
+			function getEmergencyCardHtml() {
+				return `
+					<div id="emergency-template" style="width: 100%; max-width: 500px; background: #fff; font-family: 'SimSun', '宋体', serif; padding: 15px; box-sizing: border-box;">
+						<div style="text-align: center; margin-top: 20px;">
+							<h1 style="color: #000; font-size: 20px; margin: 0; font-weight: bold;">应急联系卡</h1>
+							<p style="color: #666; font-size: 12px; margin: 8px 0 3px 0;">EMERGENCY CONTACT CARD</p>
+							<hr style="width: 120px; border: 1px solid #666; margin: 0 auto;">
+						</div>
+						<div style="margin-top: 20px; padding: 0 15px; font-size: 12px; line-height: 1.8; color: #333;">
+							<div style="margin-bottom: 8px;">
+								<span>老人姓名：<u style="text-decoration-skip-ink: none;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u></span>
+								<span>年龄：<u style="text-decoration-skip-ink: none;">&nbsp;&nbsp;</u>岁</span>
+							</div>
+							<div style="margin-bottom: 8px;">
+								<span>家庭住址：<u style="text-decoration-skip-ink: none;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u></span>
+							</div>
+							<div style="margin-bottom: 8px;">
+								<span>主要病史：<u style="text-decoration-skip-ink: none;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u></span>
+							</div>
+							<div style="margin-bottom: 8px;">
+								<span>常用药物：<u style="text-decoration-skip-ink: none;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u></span>
+							</div>
+							<div style="margin-bottom: 8px;">
+								<span>过敏史：<u style="text-decoration-skip-ink: none;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u></span>
+							</div>
+							<div style="margin-bottom: 8px; flex-wrap: wrap; gap: 5px;">
+								<span>紧急联系人1：<u style="text-decoration-skip-ink: none;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u> 关系：<u style="text-decoration-skip-ink: none;">&nbsp;&nbsp;&nbsp;&nbsp;</u> 电话：<u style="text-decoration-skip-ink: none;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u></span>
+							</div>
+							<div style="margin-bottom: 8px; flex-wrap: wrap; gap: 5px;">
+								<span>紧急联系人2：<u style="text-decoration-skip-ink: none;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u> 关系：<u style="text-decoration-skip-ink: none;">&nbsp;&nbsp;&nbsp;&nbsp;</u> 电话：<u style="text-decoration-skip-ink: none;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u></span>
+							</div>
+							<div style="margin-bottom: 8px; flex-wrap: wrap; gap: 5px;">
+								<span>社区服务电话：<u style="text-decoration-skip-ink: none;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u></span>
+								<span>急救电话：120</span>
+							</div>
+							<div style="margin-bottom: 8px; height: 50px; border: 1px solid #999; padding: 5px;">
+								<span style="font-size: 10px; color: #666;">其他重要信息：<br>（如特殊护理需求、常用医院等）</span>
+							</div>
+						</div>
+						<div style="margin-top: 15px; font-size: 10px; text-align: center; color: #666;">
+							此卡由志愿者协助老人填写，建议随身携带，以备不时之需
+						</div>
+					</div>
+				`;
+			}
+		</script>
+	</body>
+</html>
